@@ -89,7 +89,7 @@ async function drawPlayers(view) {
         card(h('h2', {}, t('Игрок по нику')), h('div', { class: 'row' }, h('div', { class: 'grow' }, add),
           btn(t('В белый список'), () => add.value.trim() && post('whitelist', add.value.trim())), btn(t('Оператор'), () => add.value.trim() && op(add.value.trim())),
           btn(t('Забанить'), () => add.value.trim() && ban(add.value.trim()), 'danger'), btn(t('Разбанить'), () => add.value.trim() && post('unban', add.value.trim())))),
-        card(h('h2', {}, t('Сейчас на сервере')), players.length ? table([t('Игрок'), 'UUID', t('Действия')], players.map(p => row(p.username, p.uuid || '—',
+        card(h('h2', {}, t('Сейчас на сервере')), players.length ? table([t('Игрок'), 'UUID', t('Действия')], players.map((p, i) => h('tr', { class: 'cardIn', style: 'animation-delay:' + (i * 0.05) + 's' }, row(p.username, p.uuid || '—',
           h('div', { class: 'row' }, btn(t('Выгнать'), () => kick(p.username)), btn(t('Оператор'), () => op(p.username)), btn(t('Белый список'), () => post('whitelist', p.username)), btn(t('Забанить'), () => ban(p.username), 'danger'))))) : h('div', { class: 'muted' }, t('Нет игроков онлайн.'))));
     };
     await fill(); poll(async () => { if (document.activeElement?.tagName !== 'INPUT') await fill(); }, 5000);
@@ -131,7 +131,7 @@ async function drawBackups(view) {
   const create = async () => { const r = await action(api(srv('/backups'), { method: 'POST', body: { backupType: Number(type.value) } }), t('Копия создана.')); if (r) reload(); };
   const running = isRunning(currentServer()?.status);
   body.append(card(h('div', { class: 'row' }, type, btn(t('Создать копию'), create, 'primary')), running ? h('div', { class: 'muted' }, t('Сервер запущен: мир на время копии временно не записывается.')) : null),
-    card(items.length ? table([t('Создана'), t('Тип'), t('Размер'), t('Проверена'), t('Действия')], items.map(b => row(
+    card(items.length ? table([t('Создана'), t('Тип'), t('Размер'), t('Проверена'), t('Действия')], items.map((b, i) => h('tr', { class: 'cardIn', style: 'animation-delay:' + (i * 0.05) + 's' }, row(
       h('span', {}, fmtDate(b.createdAt), b.preUpdateVersion ? h('div', { class: 'muted' }, t('Перед обновлением с {0}', b.preUpdateVersion)) : null, b.pinned ? badge(t('закреплена')) : null),
       t(BACKUP_TYPES[b.backupType] || ''), fmtBytes(b.sizeBytes), b.verified ? '✓' : '—',
       h('div', { class: 'row' },

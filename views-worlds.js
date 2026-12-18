@@ -38,7 +38,7 @@ async function drawWorlds(view) {
     serverBar(reload),
     card(h('div', { class: 'row' }, btn(t('Новый мир'), newWorld, 'primary', { disabled: locked }), btn(t('Импорт мира'), importWorld, '', { disabled: locked })),
       locked ? h('div', { class: 'muted' }, t('Остановите сервер, чтобы менять миры.')) : null),
-    card(worlds.length ? table([t('Мир'), t('Размер'), t('Последний вход'), t('Версия'), t('Действия')], worlds.map(w => row(
+    card(worlds.length ? table([t('Мир'), t('Размер'), t('Последний вход'), t('Версия'), t('Действия')], worlds.map((w, i) => h('tr', { class: 'cardIn', style: 'animation-delay:' + (i * 0.05) + 's' }, row(
       h('span', {}, w.name, ' ', w.isActive ? badge(t('активный'), 'running') : null, w.seed ? h('div', { class: 'muted' }, t('Зерно') + ': ' + w.seed) : null),
       fmtBytes(w.sizeBytes), w.lastPlayedUtc ? fmtDate(w.lastPlayedUtc) : '—', w.versionName || '—',
       h('div', { class: 'row' },

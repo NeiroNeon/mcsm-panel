@@ -16,7 +16,7 @@ async function drawServers(view) {
   const fill = async () => {
     await loadServers();
     const box = $('srv-list'); if (!box) return;
-    box.replaceChildren(state.servers.length ? h('div', { class: 'servers' }, state.servers.map(s => serverCard(s, fill))) : empty(t('Нет серверов.')));
+    box.replaceChildren(state.servers.length ? h('div', { class: 'servers' }, state.servers.map((s, i) => h('div', { class: 'cardIn', style: 'animation-delay:' + (i * 0.06) + 's' }, serverCard(s, fill)))) : empty(t('Нет серверов.')));
   };
   await fill();
   poll(fill, 4000);

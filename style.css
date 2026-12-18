@@ -435,6 +435,216 @@ th { font-size: 12px; color: var(--text-muted); font-weight: 700; }
 .hidden { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 
+/* ═════════════════════════════════════════════════════════════════
+   МОУШН-ДИЗАЙН — анимации и переходы
+   ═════════════════════════════════════════════════════════════════ */
+
+/* Переход между страницами (hash-роутер) */
+#view {
+  position: relative;
+  min-height: 200px;
+}
+.page-enter {
+  animation: pageFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.page-exit {
+  animation: pageFadeOut 0.2s ease both;
+}
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pageFadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Карточки: лёгкое приподнимание при наведении */
+.card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+  border-color: var(--card-border-2);
+}
+.card.server-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(0,0,0,0.4);
+}
+
+/* Кнопки: отклик на нажатие и свечение */
+.btn {
+  transition: transform 0.1s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.btn:active {
+  transform: scale(0.95);
+}
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn.primary::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.15s ease;
+}
+.btn.primary:active::after { opacity: 1; }
+.btn.primary:hover {
+  box-shadow: 0 0 26px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+/* Переключатели (чекбоксы) — плавное переключение */
+.check input {
+  appearance: none;
+  width: 20px; height: 20px;
+  border: 2px solid var(--card-border);
+  border-radius: 6px;
+  background: var(--bg);
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.1s ease;
+}
+.check input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.check input:checked::after {
+  content: "✓";
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  color: var(--on-accent);
+  font-weight: 900; font-size: 13px;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.check input:checked:active { transform: scale(0.92); }
+.check input:checked:active::after { transform: translate(-50%, -50%) scale(1); }
+.check input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.check:hover input { border-color: var(--accent); }
+
+/* Поля ввода: подсветка фокуса */
+input, select, textarea {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+/* Бейдж статуса сервера: пульс у работающего */
+.badge.running {
+  animation: badgePulse 2.5s infinite;
+}
+@keyframes badgePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); }
+  50% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+}
+
+/* Сообщения (toast): выезд снизу */
+.msg {
+  animation: msgSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes msgSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Скелетон-шимер уже есть — усилим */
+.skeleton::after {
+  animation: shimmer 1.6s infinite;
+}
+
+/* Спиннер загрузки */
+.spinner {
+  width: 26px; height: 26px;
+  border: 3px solid var(--card-border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-text { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+
+/* Иконки навигации: подсветка при наведении */
+.nav-item {
+  transition: background 0.16s ease, color 0.16s ease, transform 0.1s ease;
+}
+.nav-item:hover {
+  transform: translateX(4px);
+  background: var(--sheet-hover);
+}
+.nav-item.active {
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+/* Переключатель табов */
+.tab {
+  transition: color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+}
+.tab:hover { color: var(--text); }
+.tab:active { transform: scale(0.96); }
+.tab.active {
+  position: relative;
+}
+.tab.active::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 2px; background: var(--accent); border-radius: 1px;
+}
+
+/* Таблица: подсветка строки */
+tr {
+  transition: background 0.16s ease;
+}
+tr:hover { background: var(--card-2); }
+
+/* Модалки: уже есть slideDown — добавим выход */
+.modal {
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.modal-exit {
+  animation: slideUp 0.22s ease both;
+}
+@keyframes slideUp {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(14px); opacity: 0; }
+}
+
+/* Консоль: появление новых строк */
+.console > div {
+  animation: lineFade 0.25s ease both;
+}
+@keyframes lineFade {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Боковое меню: плавное открытие на мобилке */
+nav.side {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Верхняя панель: тень при прокрутке (имитация elevation) */
+.top {
+  transition: box-shadow 0.2s ease;
+}
+.top.scrolled {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+}
+
+/* Фоновая подсветка акцента (лёгкое свечение за карточками) */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  background: radial-gradient(circle at 10% 10%, rgba(245,158,11,0.06), transparent 40%),
+              radial-gradient(circle at 90% 90%, rgba(59,130,246,0.04), transparent 40%);
+  pointer-events: none; z-index: -1;
+}
+
 /* Адаптив */
 @media (max-width: 800px) {
   .menu-btn { display: inline-block; }

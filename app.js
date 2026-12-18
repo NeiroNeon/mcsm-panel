@@ -72,11 +72,15 @@ async function renderPage() {
   document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + currentPage()));
   const container = view();
   if (!container) return;
+  container.classList.add('page-exit');
+  setTimeout(() => container.classList.remove('page-exit'), 200);
   container.replaceChildren(h('div', { class: 'muted' }, t('Загрузка…')));
   const page = PAGES.find(p => p[0] === currentPage());
   try {
     await loadServers();
     container.replaceChildren();
+    container.classList.add('page-enter');
+    setTimeout(() => container.classList.remove('page-enter'), 320);
     await page[2](container);
   } catch (e) { if (gen === state.gen) showMessage(e.message, true); }
   if (gen !== state.gen) return; // раздел уже сменился: опрос создаст новый вызов
