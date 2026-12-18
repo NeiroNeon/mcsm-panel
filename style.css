@@ -588,3 +588,29 @@ body::before {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .cardIn { animation: none; opacity: 1; }
 }
+
+/* Скелетон-загрузка при открытии */
+.skeleton-loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.skeleton-loader-content {
+  text-align: center;
+}
+.skeleton-loader-brand {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 32px;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 24px;
+  letter-spacing: -1px;
+}
+.skeleton-loader-skeleton {
+  display: flex; flex-direction: column; gap: 14px;
+  max-width: 320px; padding: 0 20px;
+}
+.skeleton-loader .skeleton.lg { width: 70%; height: 52px; margin: 0 auto; }
+.skeleton-loader .skeleton.sm { width: 45%; height: 34px; margin: 0 auto; }

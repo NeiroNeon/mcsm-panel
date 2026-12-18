@@ -13,6 +13,22 @@
 <body>
   <div id="app"></div>
   <noscript>MCSM needs JavaScript.</noscript>
+
+  <!-- Скелетон-загрузка при открытии (4 секунды) -->
+  <div id="skeleton-loader" class="skeleton-loader">
+    <div class="skeleton-loader-content">
+      <div class="skeleton-loader-brand">MCSM</div>
+      <div class="skeleton-loader-skeleton">
+        <div class="skeleton lg"></div>
+        <div class="skeleton sm"></div>
+        <div class="skeleton sm"></div>
+        <div class="skeleton lg"></div>
+        <div class="skeleton sm"></div>
+        <div class="skeleton sm"></div>
+        <div class="skeleton sm"></div>
+      </div>
+    </div>
+  </div>
   <script src="en.js"></script>
   <script src="core.js"></script>
   <script src="views-dashboard.js"></script>
@@ -23,5 +39,17 @@
   <script src="views-misc.js"></script>
   <script src="views-settings.js"></script>
   <script src="app.js"></script>
+
+  <!-- Скрыть скелетон через 4 секунды -->
+  <script>
+  setTimeout(() => {
+    const loader = document.getElementById('skeleton-loader');
+    if (loader) {
+      loader.style.opacity = '0';
+      loader.style.transition = 'opacity 0.4s ease';
+      setTimeout(() => loader.remove(), 400);
+    }
+  }, 4000);
+  </script>
 </body>
 </html>
