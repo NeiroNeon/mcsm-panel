@@ -271,7 +271,7 @@ function progress(percent) { return h('div', { class: 'progress' }, h('div', { c
 function meter(percent, tone) { return h('div', { class: 'meter' }, h('div', { class: 'meter-bar ' + (tone || '') + ' w' + Math.max(0, Math.min(100, Math.round((percent || 0) / 5) * 5)) })); }
 function stat(label, value, sub) { return h('div', { class: 'stat' }, h('span', { class: 'muted' }, label), h('b', {}, value), sub ? h('span', { class: 'muted' }, sub) : null); }
 function section(title, ...children) { return h('div', { class: 'card' }, title ? h('h2', {}, title) : null, children); }
-function ask(question) { return confirm(question); }
+function ask(question) { return confirmModal(question); }
 /** Кастомный confirm через модалку. Возвращает Promise<boolean>. */
 function confirmModal(question, okLabel) {
   return new Promise(resolve => {

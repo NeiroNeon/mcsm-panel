@@ -335,52 +335,15 @@ main { flex: 1; min-width: 0; max-width: 1200px; margin: 0 auto; padding: 16px; 
 .btn.danger:hover { background: rgba(239,68,68,0.10); border-color: var(--danger); }
 .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
 
-/* Инпуты */
-input[type=text], input[type=password], input[type=number], input[type=time], select, textarea {
-  width: 100%; padding: 8px 10px; border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+/* Инпуты (скрыты под кастомными обёртками) */
+input[type=text], input[type=password], input[type=number], input[type=time],
+input[type=range], input[type=checkbox], select, textarea {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; cursor: inherit; z-index: 2; border: none; background: transparent;
 }
-input:focus, select:focus, textarea:focus, .btn:focus-visible, .tab:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 1px;
-  box-shadow: 0 0 0 4px var(--accent-glow);
-}
-input.changed, select.changed { border-color: var(--accent); }
 .field { display: block; }
 .field-label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 3px; font-weight: 700; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; margin-bottom: 10px; }
-.check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
-.check input { width: auto; }
-
-/* Переключатель (чекбокс) — моушн */
-.check input {
-  appearance: none;
-  width: 20px; height: 20px;
-  border: 2px solid var(--card-border);
-  border-radius: 6px;
-  background: var(--bg);
-  position: relative;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.1s ease;
-}
-.check input:checked {
-  border-color: var(--accent);
-  background: var(--accent-gradient);
-}
-.check input:checked::after {
-  content: "✓";
-  position: absolute; left: 50%; top: 50%;
-  transform: translate(-50%, -50%) scale(0);
-  color: var(--on-accent);
-  font-weight: 900; font-size: 13px;
-  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.check input:checked:active { transform: scale(0.92); }
-.check input:checked:active::after { transform: translate(-50%, -50%) scale(1); }
-.check input:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px;
-}
-.check:hover input { border-color: var(--accent); }
 
 .badge {
   display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px;
@@ -585,6 +548,7 @@ tr:hover { background: var(--card-2); }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
 
 /* ─── Кастомные UI-компоненты (нет системных элементов) ─── */
 
@@ -781,9 +745,6 @@ tr:hover { background: var(--card-2); }
 }
 .btn:hover::before { opacity: 0.8; }
 .card.interactive:hover::before { opacity: 0.6; }
-
-  100% { transform: translateX(-100%); }
-}
 
 /* Поверх плашка в меню (заголовок меню с брендом) */
 .menu-plate {
@@ -985,223 +946,6 @@ tr:hover { background: var(--card-2); }
 [data-theme="light"] .custom-input select,
 [data-theme="light"] .custom-select select {
   background: var(--bg);
-}
-
-/* ─── Кастомный селект ─── */
-.custom-select {
-  position: relative; width: 100%; min-width: 180px;
-}
-.custom-select .cs-trigger {
-  width: 100%; padding: 10px 14px; border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
-  font: inherit; cursor: pointer; text-align: left;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.custom-select .cs-trigger::after {
-  content: ""; width: 10px; height: 10px; border-right: 1.5px solid var(--text-muted);
-  border-bottom: 1.5px solid var(--text-muted); transform: rotate(45deg);
-  transition: transform 0.18s ease;
-}
-.custom-select.open .cs-trigger::after { transform: rotate(225deg); }
-.custom-select .cs-trigger:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 1px;
-  box-shadow: 0 0 0 4px var(--accent-glow);
-}
-.custom-select .cs-list {
-  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-  background: var(--bg-elev); border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm); max-height: 240px; overflow: auto;
-  box-shadow: var(--shadow-lg); z-index: 100; display: none;
-  margin-top: 0; animation: csFade 0.16s ease both;
-}
-.custom-select.open .cs-list { display: block; }
-.custom-select .cs-option {
-  padding: 10px 14px; color: var(--text); cursor: pointer;
-  font-size: 14px; border-bottom: 1px solid var(--row-line);
-  transition: background 0.14s ease, color 0.14s ease;
-}
-.custom-select .cs-option:last-child { border-bottom: none; }
-.custom-select .cs-option:hover { background: var(--sheet-hover); color: var(--accent); }
-.custom-select .cs-option.selected { background: rgba(139,92,246,0.12); color: var(--accent); font-weight: 700; }
-@keyframes csFade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-
-/* ─── Кастомный инпут ─── */
-.custom-input { position: relative; width: 100%; }
-.custom-input input {
-  width: 100%; padding: 10px 14px; border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-}
-.custom-input input:focus {
-  border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow);
-}
-.custom-input input.changed { border-color: var(--accent); }
-.custom-input .hint { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
-
-/* Нативные инпуты и селекты в обёртке custom-input */
-.custom-input input, .custom-input select {
-  width: 100%; padding: 10px 14px; border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-  font: inherit;
-}
-.custom-input input:focus, .custom-input select:focus {
-  border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow);
-}
-.custom-input input.changed, .custom-input select.changed { border-color: var(--accent); }
-
-/* Нативные селекты — кастомный вид */
-select {
-  -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 12px center; background-size: 12px;
-  padding-right: 36px;
-}
-
-/* ─── Кастомный переключатель (toggle) ─── */
-.custom-toggle {
-  position: relative; display: inline-flex; align-items: center; gap: 10px;
-  cursor: pointer; font-size: 14px; user-select: none;
-}
-.custom-toggle input { appearance: none; width: 0; height: 0; opacity: 0; }
-.custom-toggle .track {
-  width: 44px; height: 24px; background: var(--track);
-  border-radius: 99px; position: relative; transition: background 0.2s ease;
-}
-.custom-toggle .thumb {
-  width: 20px; height: 20px; background: var(--card); border-radius: 50%;
-  position: absolute; top: 2px; left: 2px; transition: transform 0.2s var(--ease-spring), background 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-}
-.custom-toggle input:checked + .track { background: var(--accent-gradient); box-shadow: var(--shadow-glow); }
-.custom-toggle input:checked + .track .thumb { transform: translateX(20px); background: var(--on-accent); }
-.custom-toggle input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 99px; }
-
-/* ─── Ползунок / трекер (custom range) ─── */
-.custom-range {
-  position: relative; width: 100%; height: 36px; display: flex; align-items: center; gap: 10px;
-}
-.custom-range input[type=range] {
-  flex: 1; -webkit-appearance: none; appearance: none; height: 6px;
-  background: var(--track); border-radius: 99px; outline: none; margin: 0;
-}
-.custom-range input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 18px; height: 18px; background: var(--accent-gradient);
-  border-radius: 50%; cursor: pointer; box-shadow: 0 0 10px var(--accent-glow);
-  transition: transform 0.1s ease, box-shadow 0.18s ease;
-}
-.custom-range input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); box-shadow: 0 0 16px var(--accent-glow); }
-.custom-range input[type=range]::-moz-range-thumb {
-  width: 18px; height: 18px; background: var(--accent-gradient); border-radius: 50%;
-  border: none; cursor: pointer; box-shadow: 0 0 10px var(--accent-glow);
-}
-.custom-range .value {
-  min-width: 32px; font-variant-numeric: tabular-nums; font-size: 13px;
-  color: var(--text-muted); text-align: right;
-}
-.custom-range .value.accent { color: var(--accent); font-weight: 800; }
-
-/* ─── Drop-zone плашка для загрузки файлов ─── */
-.drop-zone {
-  position: relative; border: 2px dashed var(--card-border-2);
-  border-radius: var(--radius-lg); background: rgba(139,92,246,0.04);
-  padding: 26px 18px; text-align: center; transition: all 0.22s var(--ease-out-soft);
-  cursor: pointer; overflow: hidden;
-}
-.drop-zone input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%;
-  opacity: 0; cursor: pointer; z-index: 5; }
-.drop-zone .dz-icon { width: 42px; height: 42px; border-radius: 14px;
-  background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.28);
-  color: var(--accent); display: grid; place-items: center;
-  margin: 0 auto 12px; box-shadow: var(--shadow-glow); }
-.drop-zone .dz-title { font-family: var(--font-display); font-weight: 800; font-size: 15px;
-  color: var(--text); margin: 0 0 4px; letter-spacing: -0.4px; }
-.drop-zone .dz-hint { font-size: 13px; color: var(--text-muted); margin: 0 0 14px; line-height: 1.5; }
-.drop-zone:hover { border-color: var(--accent); background: rgba(139,92,246,0.10);
-  box-shadow: 0 0 24px var(--accent-glow); transform: translateY(-2px); }
-.drop-zone.drag-over { border-color: var(--accent); background: rgba(139,92,246,0.16);
-  box-shadow: 0 0 32px var(--accent-glow); transform: scale(1.02); }
-.drop-zone.drag-active { animation: dzPulse 1.6s ease-in-out infinite; }
-@keyframes dzPulse { 0%,100% { box-shadow: 0 0 24px var(--accent-glow); } 50% { box-shadow: 0 0 40px var(--accent-glow); } }
-.drop-zone .dz-footer { font-size: 12px; color: var(--text-dim); margin-top: 10px; }
-
-/* ─── Сетка карточек с моушн-дизайном ─── */
-.grid.motion { gap: 14px; }
-.grid.motion .card {
-  animation: cardRise 0.45s var(--ease-spring) both;
-  opacity: 0;
-}
-.grid.motion .card:nth-child(1) { animation-delay: 0.04s; }
-.grid.motion .card:nth-child(2) { animation-delay: 0.10s; }
-.grid.motion .card:nth-child(3) { animation-delay: 0.16s; }
-.grid.motion .card:nth-child(4) { animation-delay: 0.22s; }
-.grid.motion .card:nth-child(5) { animation-delay: 0.28s; }
-.grid.motion .card:nth-child(6) { animation-delay: 0.34s; }
-.grid.motion .card:nth-child(7) { animation-delay: 0.40s; }
-.grid.motion .card:nth-child(8) { animation-delay: 0.46s; }
-@keyframes cardRise {
-  from { opacity: 0; transform: translateY(18px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Серверная сетка — более крупные карточки */
-.servers.motion { gap: 16px; }
-.servers.motion .card.server-card {
-  animation: srvCard 0.5s var(--ease-spring) both; opacity: 0;
-}
-.servers.motion .card.server-card:nth-child(1) { animation-delay: 0.05s; }
-.servers.motion .card.server-card:nth-child(2) { animation-delay: 0.12s; }
-.servers.motion .card.server-card:nth-child(3) { animation-delay: 0.19s; }
-.servers.motion .card.server-card:nth-child(4) { animation-delay: 0.26s; }
-@keyframes srvCard {
-  from { opacity: 0; transform: translateY(22px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Stat-карточки с пульсом */
-.stat-motion .stat { animation: statPop 0.4s var(--ease-out-expo) both; opacity: 0; }
-.stat-motion .stat:nth-child(1) { animation-delay: 0.06s; }
-.stat-motion .stat:nth-child(2) { animation-delay: 0.12s; }
-.stat-motion .stat:nth-child(3) { animation-delay: 0.18s; }
-.stat-motion .stat:nth-child(4) { animation-delay: 0.24s; }
-.stat-motion .stat:nth-child(5) { animation-delay: 0.30s; }
-.stat-motion .stat:nth-child(6) { animation-delay: 0.36s; }
-@keyframes statPop {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Мульти-селект теги */
-.tags-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.tag {
-  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--card-border);
-  background: var(--bg); color: var(--text-muted); font-size: 13px; font-weight: 700;
-  cursor: pointer; transition: all 0.18s ease;
-}
-.tag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
-.tag.selected { border-color: var(--accent); background: rgba(139,92,246,0.14); color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
-
-/* Пустое состояние с моушеном */
-.empty-motion { animation: emptyFade 0.5s ease both; }
-@keyframes emptyFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-/* Трекер хода операции (операционный трекер) */
-.op-tracker { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.op-tracker .op-step {
-  display: flex; align-items: center; gap: 10px; font-size: 13px;
-}
-.op-tracker .op-dot {
-  width: 10px; height: 10px; border-radius: 50%; background: var(--track);
-  border: 2px solid var(--card-border); flex: none; transition: all 0.2s ease;
-}
-.op-tracker .op-step.done .op-dot { background: var(--emerald); border-color: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
-.op-tracker .op-step.active .op-dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); animation: opPulse 1.4s infinite; }
-.op-tracker .op-step.pending .op-dot { background: var(--bg); border-color: var(--card-border-2); }
-.op-tracker .op-label { color: var(--text-muted); transition: color 0.2s ease; }
-.op-tracker .op-step.active .op-label { color: var(--text); font-weight: 700; }
-.op-tracker .op-step.done .op-label { color: var(--emerald); }
-@keyframes opPulse { 0%,100% { box-shadow: 0 0 12px var(--accent-glow); } 50% { box-shadow: 0 0 22px var(--accent-glow); } }
-
 }
 
 /* Пульс статус-точки */
