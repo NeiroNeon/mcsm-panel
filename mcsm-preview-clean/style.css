@@ -21,6 +21,7 @@
   --accent-3: #6d28d9;
   --accent-glow: rgba(139, 92, 246, 0.20);
   --accent-gradient: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  --accent-light: #c4b5fd;
 
   /* Сеマンтические цвета */
   --emerald: #10b981;
@@ -86,6 +87,7 @@
   --accent-3: #5b21b6;
   --accent-glow: rgba(124, 58, 237, 0.15);
   --accent-gradient: linear-gradient(135deg, #7c3aed, #5b21b6);
+  --accent-light: #a78bfa;
   --emerald: #15803d;
   --blue: #2563eb;
   --danger: #dc2626;
@@ -197,6 +199,33 @@ a { color: var(--accent); text-decoration: none; }
   -webkit-backdrop-filter: blur(10px);
 }
 .top .brand { font-family: var(--font-display); font-weight: 900; font-size: 20px; letter-spacing: -0.8px; }
+/* Название в шапке: текст с градиентом и бегущим бликом (sheen) */
+.top .brand {
+  background-image: linear-gradient(100deg, var(--accent), var(--accent-light) 30%, var(--text) 45%, var(--accent-light) 60%, var(--accent-3));
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: brandSheen 4s ease-in-out infinite;
+}
+@keyframes brandSheen {
+  0%   { background-position: 100% 0; }
+  55%  { background-position: 0% 0; }
+  100% { background-position: 0% 0; }
+}
+/* Блик на названии в карточке входа (без шапки) */
+.login .brand {
+  background-image: linear-gradient(100deg, var(--accent), var(--accent-light) 30%, var(--text) 45%, var(--accent-light) 60%, var(--accent-3));
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: brandSheen 4s ease-in-out infinite;
+}
 .spacer { flex: 1; }
 .menu-btn {
   display: none;
@@ -553,12 +582,10 @@ tr:hover { background: var(--card-2); }
 .cal-ring { width: 24px; height: 24px; }
 .cal-ring circle { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 
-/* Анимация появления карточек */
+/* Появление карточек/строк — базовое правило для .cardIn.
+   Задержки stagger задаёт JS через inline-style animation-delay.
+   (Старый дубль с nth-child-задержками удалён: он конфликтовал с rule cardRise.) */
 .cardIn { animation: cardIn 0.4s ease both; }
-.cardIn:nth-child(2) { animation-delay: 0.06s; }
-.cardIn:nth-child(3) { animation-delay: 0.12s; }
-.cardIn:nth-child(4) { animation-delay: 0.18s; }
-.cardIn:nth-child(5) { animation-delay: 0.24s; }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -759,17 +786,14 @@ tr:hover { background: var(--card-2); }
 }
 .btn:hover::before { opacity: 0.8; }
 .card.interactive:hover::before { opacity: 0.6; }
+/* .card::before перебивал эти правила (одинаковый вес, позже в файле) —
+   явно повышаем специфичность, чтобы блики кнопок и интерактивных карточек работали */
+.card .btn::before { z-index: 1; }
+.card .btn:hover::before { opacity: 0.8; }
+.card .card.interactive::before { z-index: 1; }
+.card .card.interactive:hover::before { opacity: 0.6; }
 
-/* Поверх плашка в меню (заголовок меню с брендом) */
-.menu-plate {
-  padding: 12px;
-  background: var(--card-2);
-  border-bottom: 1px solid var(--card-border);
-  margin-bottom: 8px;
-}
-.menu-plate .row { align-items: center; gap: 10px; }
-.menu-plate .brand { font-family: var(--font-display); font-weight: 900; font-size: 16px; letter-spacing: -0.5px; }
-.menu-plate .sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+/* Плашка в меню больше не используется: название уже есть в шапке (убрано из боковой панели) */
 
 /* Кастомная модалка (замена системных окон) */
 .modal-overlay {
@@ -846,6 +870,8 @@ tr:hover { background: var(--card-2); }
 .grid.stats .cardIn {
   animation: cardRise 0.5s var(--ease-spring) both;
 }
+/* Строки таблиц тоже появляются (cardRise вместо cardIn — пружинистее) */
+tr.cardIn { animation: cardRise 0.4s ease both; }
 .grid .cardIn:nth-child(1) { animation-delay: 0.04s; }
 .grid .cardIn:nth-child(2) { animation-delay: 0.10s; }
 .grid .cardIn:nth-child(3) { animation-delay: 0.16s; }
@@ -973,6 +999,22 @@ body::before {
               radial-gradient(circle at 90% 90%, rgba(99,102,241,0.05), transparent 40%);
   pointer-events: none; z-index: -1;
 }
+
+/* Анимация входа/выхода разделов (классы проставляет app.js) */
+.page-enter { animation: pageIn 0.3s var(--ease-out-expo) both; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-exit { animation: pageOut 0.2s ease both; }
+@keyframes pageOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* Пустое состояние (core.js empty()) получает анимацию появления.
+   Специфичность выше, чем у .card (13 vs 10), чтобы rule точно сработала. */
+div.card.muted { animation: emptyPop 0.5s var(--ease-spring) both; }
 
 /* Адаптив */
 @media (prefers-reduced-motion: reduce) {

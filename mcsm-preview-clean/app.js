@@ -36,10 +36,6 @@ function render() {
   if (!state.auth) return renderLogin();
   const page = currentPage();
   const nav = h('nav', { class: 'side', 'aria-label': t('Разделы') },
-    h('div', { class: 'menu-plate' },
-      h('div', { class: 'row' },
-        h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
-        h('span', { class: 'sub' }, t('Панель управления сервером')))),
     PAGES.map(([id, title]) =>
       h('a', { class: 'nav-item' + (id === page ? ' active' : ''), href: '#/' + id, onclick: () => closeMenu() },
         h('span', {}, navIcon(id)),
