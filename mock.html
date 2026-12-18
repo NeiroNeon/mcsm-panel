@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCSM — панель управления сервером (мок)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>MCSM needs JavaScript.</noscript>
+  <script>
+  // ═══════════════════════════════════════════════════════════════
+  // МОК API — подменяет fetch, чтобы панель работала без бэкенда MCSM
+  // Вход: логин 123 / пароль 123
+  // ══════════════════════════════════════════════════════════════
+  (function () {
+    const MOCK_USER = { userId: 'u-1', username: 'admin', roles: ['Owner'] };
+    const MOCK_TOKEN = { accessToken: 'mock-access-token', refreshToken: 'mock-refresh-token' };
+
+    const NOW = new Date().toISOString();
+
+    // Серверы
+    const SERVERS = [
+      {
+        serverId: 'srv-1', name: 'Серв世界', serverType: 0, core: 1, coreType: 1,
+        minecraftVersion: '1.20.1', version: '1.20.1', port: 25565,
+        status: 4, players: 3, maxPlayers: 20, tps: 19.8, mspt: 50.5,
+        ramMinMb: 1024, ramMaxMb: 2048, autoStart: true, autoRestart: true,
+        installPath: '/opt/minecraft/server1', createdAt: NOW, eulaAccepted: true,
+        description: 'Основной сервер мира'
+      },
+      {
+        serverId: 'srv-2', name: 'Bedrock Hub', serverType: 1, core: 8, coreType: 8,
+        minecraftVersion: '1.21.4', version: '1.21.4', port: 19132,
+        status: 4, players: 7, maxPlayers: 50, tps: 18.2, mspt: 55.0,
+        ramMinMb: 512, ramMaxMb: 1024, autoStart: false, autoRestart: true,
+        installPath: '/opt/minecraft/bedrock', createdAt: NOW, eulaAccepted: true,
+        description: 'Bedrock Edition хаб'
+      },
+      {
+        serverId: 'srv-3', name: 'Тестовый сервер', serverType: 0, core: 2, coreType: 2,
+        minecraftVersion: '1.21.1', version: '1.21.1', port: 25566,
+        status: 6, players: 0, maxPlayers: 10, tps: null, mspt: null,
+        ramMinMb: 1024, ramMaxMb: 2048, autoStart: false, autoRestart: false,
+        installPath: '/opt/minecraft/test', createdAt: NOW, eulaAccepted: false,
+        description: 'Тестовый сервер, остановлен'
+      }
+    ];
+
+    function json(body, status = 200) {
+      return new Response(JSON.stringify(body ?? null), {
+        status, headers: { 'Content-Type': 'application/json; charset=utf-8' }
+      });
+    }
+    function empty(status = 204) { return new Response(null, { status }); }
+
+    const originalFetch = window.fetch;
+    let mockEnabled = true;
+
+    window.fetch = function (input, init) {
+      const url = String(input);
+      const method = (init && init.method) || 'GET';
+      const body = init && init.body ? JSON.parse(init.body || '{}') : {};
+      const path = url.replace(/\?.*$/, '');
+
+      // Если не моковый путь — пробуем реальный fetch (для шрифтов и т.п.)
+      if (!path.startsWith('/api/') && !path.startsWith('http')) {
+        return originalFetch(input, init);
+      }
+
+      // ══ AUTH ══
+      if (path === '/api/auth/setup-status' && method === 'GET') {
+        return json({ requiresOwnerSetup: false });
+      }
+      if (path === '/api/auth/login' && method === 'POST') {
+        if (body.username === '123' && body.password === '123') {
+          return json({ ...MOCK_TOKEN, ...MOCK_USER });
+        }
+        return json({ message: 'Неверный логин или пароль' }, 401);
+      }
+      if (path === '/api/auth/refresh' && method === 'POST') {
+        return json({ accessToken: 'mock-access-token-2', refreshToken: 'mock-refresh-token-2' });
+      }
+      if (path === '/api/auth/logout' && method === 'POST') {
+        return empty();
+      }
+      if (path === '/api/auth/me' && method === 'GET') {
+        return json({ username: MOCK_USER.username, lastLogin: NOW, roles: MOCK_USER.roles });
+      }
+      if (path === '/api/auth/change-password' && method === 'POST') {
+        return json({ ok: true });
+      }
+      if (path === '/api/auth/recovery-code' && method === 'POST') {
+        return json({ recoveryCode: 'MOCK-RECOVERY-CODE-1234' });
+      }
+      if (path === '/api/auth/delete-account' && method === 'POST') {
+        return json({ ok: true });
+      }
+
+      // ══ SERVERS ══
+      if (path === '/api/servers' && method === 'GET') {
+        return json({ items: SERVERS });
+      }
+      if (path.startsWith('/api/servers/') && method === 'GET') {
+        const id = path.split('/')[3];
+        const s = SERVERS.find(x => x.serverId === id);
+        if (s) return json(s);
+        return json({ message: 'Not found' }, 404);
+      }
+      if (path.startsWith('/api/servers/') && path.endsWith('/start') && method === 'POST') return empty();
+      if (path.startsWith('/api/servers/') && path.endsWith('/stop') && method === 'POST') return empty();
+      if (path.startsWith('/api/servers/') && path.endsWith('/restart') && method === 'POST') return empty();
+      if (path.startsWith('/api/servers/') && path.endsWith('/kill') && method === 'POST') return empty();
+      if (path.startsWith('/api/servers/') && path.endsWith('/clone') && method === 'POST') {
+        return json({ ok: true, serverId: 'srv-clone' });
+      }
+      if (path.startsWith('/api/servers/') && method === 'PUT') {
+        return json({ ok: true });
+      }
+      if (path.startsWith('/api/servers/') && method === 'DELETE') {
+        return json({ ok: true });
+      }
+
+      // Create / import
+      if (path === '/api/servers/create-operation' && method === 'POST') {
+        return json({ operationId: 'op-create-1' });
+      }
+      if (path === '/api/servers/scan' && method === 'POST') {
+        return json({ isValid: true, suggestedName: 'Импортированный сервер', port: 25565, version: '1.20.1', core: 1, serverType: 0, worlds: ['world'], plugins: [], mods: [], sizeBytes: 1024 * 1024 * 50 });
+      }
+      if (path === '/api/servers/import' && method === 'POST') {
+        return json({ ok: true });
+      }
+
+      // ══ SYSTEM ══
+      if (path === '/api/system/host-metrics' && method === 'GET') {
+        return json({ hostName: 'Мой компьютер', cpuPercent: 24, memoryTotalBytes: 8 * 1024 * 1024 * 1024, estimatedMemoryUsedBytes: 2 * 1024 * 1024 * 1024, uptimeSeconds: 123456, cpuCores: [], networks: [], disks: [], sensors: [] });
+      }
+      if (path === '/api/system/disk' && method === 'GET') {
+        return json({ totalBytes: 500 * 1024 * 1024 * 1024, freeBytes: 200 * 1024 * 1024 * 1024 });
+      }
+      if (path === '/api/system/processes' && method === 'GET') {
+        return json({ items: [], totalMb: 0, systemTotalMb: 0 });
+      }
+      if (path === '/api/system/hardware' && method === 'GET') {
+        return json({ cpuName: 'Mock CPU', cpuCores: 8, cpuThreads: 16, ramTotalMb: 8192, ramType: 'DDR4', operatingSystem: 'Linux', architecture: 'x64', gpus: [] });
+      }
+      if (path === '/api/system/monitoring' && method === 'GET') {
+        return json({ retentionDays: 7 });
+      }
+      if (path === '/api/system/storage' && method === 'GET') {
+        return json({ updateFilesDays: 30, installLogsDays: 30, crashReportsDays: 30, serviceLogsDays: 30, serverLogsDays: 30, notificationsDays: 30, auditLogDays: 30, oldAddonVersionsDays: 30, worldArchivesDays: 30, manualBackupsDays: 30, exportsDays: 30, minecraftLogsDays: 30 });
+      }
+      if (path === '/api/system/resources' && method === 'GET') {
+        return json({ reserveMb: 1024, blockStartWhenNotEnough: false });
+      }
+      if (path === '/api/system/service-logs' && method === 'GET') {
+        return json([]);
+      }
+      if (path === '/api/system/maintenance' && method === 'GET') {
+        return json({ enabled: false });
+      }
+      if (path === '/api/web-panel' && method === 'GET') {
+        return json({ enabled: true, host: '', url: null });
+      }
+
+      // ══ SERVER-SPECIFIC ══
+      const m = path.match(/^\/api\/servers\/([^\/]+)(\/.*)?$/);
+      if (m) {
+        const sid = m[1];
+        const rest = m[2] || '';
+        if (!SERVERS.find(x => x.serverId === sid)) return json({ message: 'Not found' }, 404);
+
+        if (rest === '/metrics' && method === 'GET') {
+          return json({ cpu: 12, ram: 512, tps: 19.8, mspt: 50, players: 3, maxPlayers: 20, networkInKbps: 100, networkOutKbps: 200, heapUsedMb: 256, heapMaxMb: 1024, gcCount: 5, available: true });
+        }
+        if (rest === '/metrics/history' && method === 'GET') {
+          const pts = [];
+          for (let i = 59; i >= 0; i--) {
+            pts.push({ time: new Date(Date.now() - i * 60000).toISOString(), cpu: 10 + Math.random() * 20, ramMb: 400 + Math.random() * 200, tps: 18 + Math.random() * 3, mspt: 50 + Math.random() * 10, players: 2 + Math.floor(Math.random() * 4) });
+          }
+          return json({ points: pts });
+        }
+        if (rest === '/disk-usage' && method === 'GET') {
+          return json({ sizeBytes: 1024 * 1024 * 1024 * 5 });
+        }
+        if (rest === '/logs' && method === 'GET') {
+          return json([
+            { level: 0, message: '[INFO] Сервер запущен (мок)' },
+            { level: 0, message: '[INFO] Загрузка миров...' },
+            { level: 0, message: '[INFO] Готово. Игроков: 0' }
+          ]);
+        }
+        if (rest === '/command' && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest === '/console/clear' && method === 'POST') {
+          return empty();
+        }
+        if (rest === '/players' && method === 'GET') {
+          return json([{ username: 'Игрок1', uuid: 'uuid-1', online: true }, { username: 'Игрок2', uuid: 'uuid-2', online: true }]);
+        }
+        if (rest === '/players/known' && method === 'GET') {
+          return json([{ name: 'Игрок1', joins: 5, firstSeen: NOW, lastSeen: NOW, playTimeSeconds: 3600 }, { name: 'Игрок2', joins: 3, firstSeen: NOW, lastSeen: NOW, playTimeSeconds: 1800 }]);
+        }
+        if (rest === '/players/playtime' && method === 'GET') {
+          return json([{ name: 'Игрок1', seconds: 3600 }, { name: 'Игрок2', seconds: 1800 }]);
+        }
+        if (rest === '/players/history' && method === 'GET') {
+          return json([{ timestamp: NOW, username: 'Игрок1', eventType: 'Join', reason: '' }]);
+        }
+        if (rest.startsWith('/players/kick') || rest.startsWith('/players/ban') || rest.startsWith('/players/unban') || rest.startsWith('/players/whitelist') || rest === '/players/op' && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest === '/backups' && method === 'GET') {
+          return json([{ backupId: 'b-1', createdAt: NOW, backupType: 0, sizeBytes: 1024 * 1024 * 100, verified: true, pinned: false }]);
+        }
+        if (rest === '/backups/schedule' && method === 'GET') {
+          return json({ enabled: true, mode: 0, timeOfDay: '04:00', intervalHours: 24, keep: 10, pauseWrites: true, nextRunUtc: NOW, lastRunUtc: NOW });
+        }
+        if (rest === '/backups' && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/backups/') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/backups/') && method === 'DELETE') {
+          return json({ ok: true });
+        }
+        if (rest === '/addons' && method === 'GET') {
+          return json({ supported: true, items: [], note: null });
+        }
+        if (rest === '/addons/updates' && method === 'POST') {
+          return json({ items: [], note: 'Обновлений нет.' });
+        }
+        if (rest === '/addons/info' && method === 'POST') {
+          return json({ items: [] });
+        }
+        if (rest === '/addons/dependencies/plan' && method === 'POST') {
+          return json({ items: [], notFound: [], note: 'Все зависимости на месте.' });
+        }
+        if (rest === '/addons/jobs/active' && method === 'GET') {
+          return null;
+        }
+        if (rest.startsWith('/addons/jobs/') && method === 'GET') {
+          return json({ jobId: 'j-1', percent: 100, message: 'Готово', isCompleted: true, isFailed: false, isCancelled: false });
+        }
+        if (rest === '/worlds' && method === 'GET') {
+          return json({ worlds: [{ name: 'world', sizeBytes: 1024 * 1024 * 200, lastPlayedUtc: NOW, versionName: '1.20.1', isActive: true, canEdit: true, seed: '12345' }], serverRunning: false });
+        }
+        if (rest.startsWith('/worlds/') && rest.endsWith('/settings') && method === 'GET') {
+          return json({ name: 'world', seed: '12345', versionName: '1.20.1', spawnX: 0, spawnY: 64, spawnZ: 0, dayTime: 1000, difficulty: 1, gameType: 0, raining: false, thundering: false, hardcore: false, allowCommands: true, hasBorder: false, borderSize: 0, borderCenterX: 0, borderCenterZ: 0, gameRules: {} });
+        }
+        if (rest.startsWith('/worlds/') && rest.endsWith('/settings') && method === 'PUT') {
+          return json({ ok: true });
+        }
+        if (rest === '/properties' && method === 'GET') {
+          return json({ exists: true, revision: 1, values: [{ key: 'gamemode', value: 'survival' }, { key: 'difficulty', value: 'easy' }] });
+        }
+        if (rest === '/connectivity' && method === 'POST') {
+          return json({ summary: 'Подключение в норме (мок)', verdict: 0, findings: [], probes: [] });
+        }
+        if (rest === '/connectivity/firewall' && method === 'GET') {
+          return json({ ok: true });
+        }
+        if (rest === '/game-update/options' && method === 'GET') {
+          return json({ currentVersion: '1.20.1', versions: ['1.20.1', '1.20.4', '1.21', '1.21.4'] });
+        }
+        if (rest === '/game-update/settings' && method === 'GET') {
+          return json({ retentionDays: 30, includePrereleases: false, blockIncompatibleAddons: true, rollbackOnFailure: true, restoreRunningState: false });
+        }
+        if (rest === '/game-update/preview' && method === 'POST') {
+          return json({ currentVersion: '1.20.1', targetVersion: '1.21.4', build: '', javaMajor: 21, compatibilityWarnings: [], blocked: false });
+        }
+        if (rest === '/game-update' && method === 'POST') {
+          return json({ operationId: 'op-update-1' });
+        }
+        if (rest.startsWith('/game-update/operations/') && method === 'GET') {
+          return json({ progressPercent: 100, progressMessage: 'Готово', completed: true, succeeded: true, message: 'Обновление завершено' });
+        }
+        if (rest.startsWith('/worlds/') && rest.endsWith('/activate') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/worlds/') && rest.endsWith('/rename') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/worlds/') && rest.endsWith('/export') && method === 'POST') {
+          return json({ path: '/path/to/world.zip', sizeBytes: 1024 * 1024 * 50 });
+        }
+        if (rest.startsWith('/worlds/') && rest.startsWith('/worlds/', 0) && method === 'DELETE') {
+          return json({ path: '/path/to/archive.zip' });
+        }
+        if (rest.startsWith('/worlds/new') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/worlds/import') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/bedrock-packs') && method === 'GET') {
+          return json({ supported: true, worldName: 'world', packs: [], serverRunning: false, canActivate: true, note: null });
+        }
+        if (rest.startsWith('/bedrock-packs') && method === 'POST') {
+          return json({ installed: [], updated: [], warnings: [] });
+        }
+        if (rest.startsWith('/bedrock-packs/toggle') || rest.startsWith('/bedrock-packs/remove') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/addons/toggle') || rest.startsWith('/addons/update') || rest.startsWith('/addons/remove') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/addons/dependencies/install') && method === 'POST') {
+          return json({ jobId: 'op-dep-1' });
+        }
+        if (rest.startsWith('/addons/pack/info') && method === 'GET') {
+          return json({ installed: null });
+        }
+        if (rest.startsWith('/addons/pack/start') && method === 'POST') {
+          return json({ jobId: 'op-pack-1' });
+        }
+        if (rest.startsWith('/addons/pack/export/start') && method === 'POST') {
+          return json({ jobId: 'op-export-1' });
+        }
+        if (rest.startsWith('/addons/pack/remove') && method === 'POST') {
+          return json({ ok: true });
+        }
+        if (rest.startsWith('/operations/') && rest.endsWith('/progress') && method === 'GET') {
+          return json({ percent: 100, message: 'Готово', isFailed: false, isCompleted: true, errorMessage: null, log: ['Готово (мок)'] });
+        }
+      }
+
+      // ══ AUDIT ══
+      if (path === '/api/audit' && method === 'GET') {
+        return json({ items: [] });
+      }
+      if (path === '/api/audit/security-events' && method === 'GET') {
+        return json({ items: [] });
+      }
+
+      // ══ NOTIFICATIONS ══
+      if (path === '/api/notifications' && method === 'GET') {
+        return json({ items: [] });
+      }
+      if (path.startsWith('/api/notifications/') && rest.endsWith('/read') && method === 'POST') {
+        return json({ ok: true });
+      }
+      if (path === '/api/notifications/read-all' && method === 'POST') {
+        return json({ ok: true });
+      }
+
+      // ══ ACCESS ══
+      if (path === '/api/access/users' && method === 'GET') {
+        return json([{ userId: 'u-1', username: 'admin', roles: ['Owner'], isOwner: true, restricted: false, servers: [], lastLogin: NOW, blocked: false }]);
+      }
+      if (path === '/api/access/idle-stop' && method === 'GET') {
+        return json({ enabled: false, minutes: 30 });
+      }
+
+      // ══ REMOTE ══
+      if (path === '/api/remote/status' && method === 'GET') {
+        return json({ enabled: false, port: 25575, hostName: 'mock-host', addresses: [], fingerprint: '—', active: false, activePort: null, lastError: null, restartRequired: false, invites: [] });
+      }
+      if (path === '/api/remote/invites' && method === 'POST') {
+        return json({ token: 'MOCK-INVITE-TOKEN', port: 25575, fingerprint: 'mock-fingerprint', expiresAt: NOW });
+      }
+      if (path.startsWith('/api/remote/invites/') && method === 'DELETE') {
+        return json({ ok: true });
+      }
+      if (path === '/api/remote/settings' && method === 'PUT') {
+        return json({ ok: true });
+      }
+      if (path === '/api/remote/restart' && method === 'POST') {
+        return json({ ok: true });
+      }
+
+      // ══ USERS ══
+      if (path === '/api/users' && method === 'POST') {
+        return json({ ok: true });
+      }
+      if (path.startsWith('/api/users/') && method === 'PUT') {
+        return json({ ok: true });
+      }
+      if (path.startsWith('/api/users/') && method === 'DELETE') {
+        return json({ ok: true });
+      }
+      if (path.startsWith('/api/users/') && rest.endsWith('/reset-password') && method === 'POST') {
+        return json({ ok: true });
+      }
+      if (path.startsWith('/api/access/users/') && rest.endsWith('/blocked') && method === 'PUT') {
+        return json({ ok: true });
+      }
+
+      // ══ RUNTIME VERSIONS ══
+      if (path === '/api/servers/runtime/versions' && method === 'GET') {
+        return json({ items: [{ version: '1.20.1', isPrerelease: false }, { version: '1.20.4', isPrerelease: false }, { version: '1.21', isPrerelease: false }, { version: '1.21.4', isPrerelease: false }] });
+      }
+
+      // ══ PROPERTY SCHEMA ══
+      if (path === '/api/servers/property-schema' && method === 'GET') {
+        return json([]);
+      }
+
+      // Неизвестный API — пустой успех
+      return json({ ok: true });
+    };
+  })();
+  </script>
+  <script src="en.js"></script>
+  <script src="core.js"></script>
+  <script src="views-dashboard.js"></script>
+  <script src="views-servers.js"></script>
+  <script src="views-play.js"></script>
+  <script src="views-addons.js"></script>
+  <script src="views-worlds.js"></script>
+  <script src="views-misc.js"></script>
+  <script src="views-settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
