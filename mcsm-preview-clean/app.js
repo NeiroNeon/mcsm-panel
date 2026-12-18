@@ -35,15 +35,21 @@ function render() {
   document.documentElement.lang = lang;
   if (!state.auth) return renderLogin();
   const page = currentPage();
-  const nav = h('nav', { class: 'side', 'aria-label': t('Разделы') }, PAGES.map(([id, title]) =>
-    h('a', { class: 'nav-item' + (id === page ? ' active' : ''), href: '#/' + id, onclick: () => closeMenu() },
-      h('span', {}, navIcon(id)),
-      h('span', { id: 'nav-' + id }, t(title)), id === 'notes' ? h('span', { class: 'count', id: 'note-count' }) : null)));
+  const nav = h('nav', { class: 'side', 'aria-label': t('Разделы') },
+    h('div', { class: 'menu-plate' },
+      h('div', { class: 'row' },
+        h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
+        h('span', { class: 'sub' }, t('Панель управления сервером')))),
+    PAGES.map(([id, title]) =>
+      h('a', { class: 'nav-item' + (id === page ? ' active' : ''), href: '#/' + id, onclick: () => closeMenu() },
+        h('span', {}, navIcon(id)),
+        h('span', { id: 'nav-' + id }, t(title)), id === 'notes' ? h('span', { class: 'count', id: 'note-count' }) : null)));
   const langBtn = h('button', { class: 'btn', title: t('Язык'), onclick: () => { lang = lang === 'en' ? 'ru' : 'en'; try { localStorage.setItem('lang', lang); } catch { /* ignore */ } render(); } }, lang === 'en' ? 'RU' : 'EN');
   root.append(
     h('div', { class: 'shell' },
       h('header', { class: 'top' },
-        h('button', { class: 'btn menu-btn', 'aria-label': t('Меню'), onclick: () => root.classList.toggle('menu-open') }, '☰'),
+        h('button', { class: 'btn menu-btn', 'aria-label': t('Меню'), onclick: () => root.classList.toggle('menu-open') },
+          h('span', {}), h('span', {}), h('span', {})),
         h('div', { class: 'row' },
           h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
           h('span', { class: 'muted who' }, state.auth.username || '')),
@@ -72,11 +78,15 @@ async function renderPage() {
   document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + currentPage()));
   const container = view();
   if (!container) return;
+  container.classList.add('page-exit');
+  setTimeout(() => container.classList.remove('page-exit'), 200);
   container.replaceChildren(h('div', { class: 'muted' }, t('Загрузка…')));
   const page = PAGES.find(p => p[0] === currentPage());
   try {
     await loadServers();
     container.replaceChildren();
+    container.classList.add('page-enter');
+    setTimeout(() => container.classList.remove('page-enter'), 320);
     await page[2](container);
   } catch (e) { if (gen === state.gen) showMessage(e.message, true); }
   if (gen !== state.gen) return; // раздел уже сменился: опрос создаст новый вызов

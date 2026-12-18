@@ -55,7 +55,7 @@ async function drawConsole(view) {
   view.append(
     serverBar(() => go('console'), h('span', { id: 'con-status', class: 'badge ' + statusClass(s0?.status) }, statusName(s0?.status)),
       btn(t('Запустить'), async () => { await serverAction(s0, '/start'); fill().catch(() => {}); }),
-      btn(t('Остановить'), async () => { if (ask(t('Остановить сервер?'))) { await serverAction(s0, '/stop'); fill().catch(() => {}); } }),
+      btn(t('Остановить'), async () => { if (await confirmModal(t('Остановить сервер?'))) { await serverAction(s0, '/stop'); fill().catch(() => {}); } }),
       btn(t('Очистить'), async () => { await action(api(srv('/console/clear'), { method: 'POST' })); fill().catch(() => {}); }),
       btn(t('Скачать журнал'), () => downloadText((s0?.name || 'server') + '-console.txt', lines.map(l => l.message).join('\n')))),
     h('div', { class: 'row card' }, h('div', { class: 'grow' }, search), minLevel),
@@ -74,10 +74,10 @@ async function drawPlayers(view) {
   const show = tab => go('players', { tab });
   view.append(serverBar(() => go('players', { tab: cur })), tabs([['online', t('Онлайн')], ['known', t('Все игроки')], ['history', t('История')]], cur, show), body);
   const post = (kind, player, extra) => action(api(srv('/players/' + kind), { method: 'POST', body: { player, ...(extra || {}) } }), t('Готово.'));
-  const kick = async n => { const reason = prompt(t('Причина (необязательно):'), ''); if (reason === null) return; await post('kick', n, { reason }); };
-  const ban = async n => { if (!ask(t('Забанить игрока «{0}»?', n))) return; const reason = prompt(t('Причина (необязательно):'), ''); if (reason === null) return; await post('ban', n, { reason }); };
+  const kick = async n => { const reason = await promptModal(t('Причина (необязательно):'), ''); if (reason === null) return; await post('kick', n, { reason }); };
+  const ban = async n => { if (!(await confirmModal(t('Забанить игрока «{0}»?', n)))) return; const reason = await promptModal(t('Причина (необязательно):'), ''); if (reason === null) return; await post('ban', n, { reason }); };
   const op = async n => {
-    const level = prompt(t('Уровень оператора (1-4):'), '4'); if (level === null) return;
+    const level = await promptModal(t('Уровень оператора (1-4):'), '4'); if (level === null) return;
     const r = await action(api(srv('/players/op'), { method: 'POST', body: { player: n, level: Math.min(4, Math.max(1, Number(level) || 4)) } }));
     if (r) showMessage(r.outcome === 1 ? t('Права будут выданы, когда игрок войдёт на сервер.') : t('Оператор назначен (уровень {0}).', r.level), false);
   };
@@ -136,8 +136,8 @@ async function drawBackups(view) {
       t(BACKUP_TYPES[b.backupType] || ''), fmtBytes(b.sizeBytes), b.verified ? '✓' : '—',
       h('div', { class: 'row' },
         btn(t('Проверить'), async () => { const r = await action(api(srv('/backups/' + b.backupId + '/verify'), { method: 'POST' })); if (r) { showMessage(r.valid ? t('Копия целая.') : t('Копия повреждена.'), !r.valid); } }),
-        btn(t('Восстановить'), async () => { if (!ask(t('Восстановить сервер из копии от {0}? Текущие файлы будут заменены.', fmtDate(b.createdAt)))) return; await action(api(srv('/backups/' + b.backupId + '/restore'), { method: 'POST' }), t('Копия восстановлена.')); }),
-        btn(t('Удалить'), async () => { if (!ask(t('Удалить копию от {0}?', fmtDate(b.createdAt)))) return; const r = await action(api(srv('/backups/' + b.backupId), { method: 'DELETE' }), t('Копия удалена.')); if (r !== undefined) reload(); }, 'danger'))))) : h('div', { class: 'muted' }, t('Нет копий.'))));
+        btn(t('Восстановить'), async () => { if (!(await confirmModal(t('Восстановить сервер из копии от {0}? Текущие файлы будут заменены.', fmtDate(b.createdAt))))) return; await action(api(srv('/backups/' + b.backupId + '/restore'), { method: 'POST' }), t('Копия восстановлена.')); }),
+        btn(t('Удалить'), async () => { if (!(await confirmModal(t('Удалить копию от {0}?', fmtDate(b.createdAt))))) return; const r = await action(api(srv('/backups/' + b.backupId), { method: 'DELETE' }), t('Копия удалена.')); if (r !== undefined) reload(); }, 'danger'))))) : h('div', { class: 'muted' }, t('Нет копий.'))));
 }
 
 async function drawSchedule(body) {

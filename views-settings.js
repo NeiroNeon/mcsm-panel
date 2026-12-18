@@ -38,7 +38,7 @@ async function drawProfile(body) {
       }, 'primary')), codeOut),
     card(h('h2', {}, t('Удаление аккаунта')), h('div', { class: 'muted' }, t('Владельца удалить нельзя.')),
       btn(t('Удалить мой аккаунт'), async () => {
-        const p = prompt(t('Введите пароль для подтверждения удаления аккаунта:')); if (!p) return;
+        const p = await promptModal(t('Введите пароль для подтверждения удаления аккаунта:'), ''); if (!p) return;
         const r = await action(api('/api/auth/delete-account', { method: 'POST', body: { currentPassword: p } }));
         if (r !== undefined) logout(true);
       }, 'danger', { disabled: isOwner() })));
@@ -77,7 +77,7 @@ async function drawStorage(body) {
     h('div', { class: 'row' },
       btn(t('Сохранить'), async () => { const o = {}; inputs.forEach(([k, , sel]) => { o[k] = Number(sel.value); }); await action(api('/api/system/storage', { method: 'PUT', body: o }), t('Сохранено.')); }, 'primary', { disabled: !owner }),
       btn(t('Очистить сейчас'), async () => {
-        if (!ask(t('Удалить накопившееся по этим срокам прямо сейчас?'))) return;
+        if (!(await confirmModal(t('Удалить накопившееся по этим срокам прямо сейчас?')))) return;
         const r = await action(api('/api/system/storage/clean', { method: 'POST' })); if (r) showMessage(t('Удалено файлов: {0}, освобождено {1}.', r.filesDeleted, fmtBytes(r.bytesFreed)), false);
       }, '', { disabled: !owner }))),
     owner ? card(h('h2', {}, t('Лишние папки')), h('div', { class: 'muted' }, t('Папки от удалённых серверов. Удаляются только те, что вы выберете.')),
@@ -87,7 +87,7 @@ async function drawStorage(body) {
         const boxes = r.map(o => ({ o, c: check(o.name + ' · ' + fmtBytes(o.sizeBytes) + ' · ' + fmtDate(o.lastModifiedUtc), false) }));
         out.replaceChildren(h('div', { class: 'stack' }, boxes.map(b => b.c.el)), btn(t('Удалить выбранные'), async () => {
           const sel = boxes.filter(b => b.c.input.checked).map(b => ({ kind: b.o.kind, name: b.o.name })); if (!sel.length) return;
-          if (!ask(t('Удалить выбранные папки ({0})? Это нельзя отменить.', sel.length))) return;
+          if (!(await confirmModal(t('Удалить выбранные папки ({0})? Это нельзя отменить.', sel.length)))) return;
           const d = await action(api('/api/system/storage/orphans/delete', { method: 'POST', body: { folders: sel } })); if (d) { showMessage(t('Освобождено {0}.', fmtBytes(d.bytesFreed)), false); out.replaceChildren(); }
         }, 'danger'));
       }), out) : null);
@@ -145,7 +145,7 @@ async function drawAccess(body) {
         u.isOwner ? '' : h('div', { class: 'row' },
           btn(t('Доступ'), () => edit(u)), btn(t('Пароль'), () => reset(u)),
           u.userId === state.auth.userId ? null : btn(u.blocked ? t('Разблокировать') : t('Заблокировать'), async () => { const r = await action(api('/api/access/users/' + u.userId + '/blocked', { method: 'PUT', body: { blocked: !u.blocked } })); if (r !== undefined) redraw(); }),
-          u.userId === state.auth.userId ? null : btn(t('Удалить'), async () => { if (!ask(t('Удалить пользователя «{0}»?', u.username))) return; const r = await action(api('/api/access/users/' + u.userId, { method: 'DELETE' })); if (r !== undefined) redraw(); }, 'danger')))))),
+          u.userId === state.auth.userId ? null : btn(t('Удалить'), async () => { if (!(await confirmModal(t('Удалить пользователя «{0}»?', u.username)))) return; const r = await action(api('/api/access/users/' + u.userId, { method: 'DELETE' })); if (r !== undefined) redraw(); }, 'danger')))))),
     card(h('h2', {}, t('Автоостановка')), h('div', { class: 'muted' }, t('Если сервер запустил гость и игроков нет, он остановится сам.')),
       idleOn.el, field(t('Через сколько минут без игроков'), idleMin),
       btn(t('Сохранить'), async () => { await action(api('/api/access/idle-stop', { method: 'PUT', body: { enabled: idleOn.input.checked, minutes: Number(idleMin.value) } }), t('Сохранено.')); }, 'primary')));
@@ -163,7 +163,7 @@ async function drawRemote(body) {
       st.restartRequired ? h('div', { class: 'msg warn' }, t('Изменения вступят в силу после перезапуска WebHub.')) : null, st.lastError ? h('div', { class: 'msg err' }, st.lastError) : null,
       on.el, field(t('Порт'), port),
       h('div', { class: 'row' }, btn(t('Сохранить'), async () => { const r = await action(api('/api/remote/settings', { method: 'PUT', body: { enabled: on.input.checked, port: Number(port.value) } }), t('Сохранено.')); if (r) redraw(); }, 'primary'),
-        btn(t('Перезапустить WebHub'), async () => { if (!ask(t('Перезапустить WebHub? Панель недоступна несколько секунд.'))) return; await action(api('/api/remote/restart', { method: 'POST' }), t('Перезапуск…')); }))),
+        btn(t('Перезапустить WebHub'), async () => { if (!(await confirmModal(t('Перезапустить WebHub? Панель недоступна несколько секунд.')))) return; await action(api('/api/remote/restart', { method: 'POST' }), t('Перезапуск…')); }))),
     card(h('h2', {}, t('Адрес')), table([t('Параметр'), t('Значение')], [row(t('Узел'), st.hostName), row(t('Адреса'), (st.addresses || []).join(', ') || '—'), row(t('Отпечаток сертификата'), st.fingerprint || '—'), row(t('Работает'), st.active ? t('да') + ' (' + st.activePort + ')' : t('нет'))])),
     card(h('h2', {}, t('Приглашения')),
       (st.invites || []).length ? table([t('Роль'), t('Создано'), t('Действует до'), ''], st.invites.map(i => row(i.role, fmtDate(i.createdAt), fmtDate(i.expiresAt),
@@ -188,7 +188,7 @@ async function drawSystem(body) {
     card(h('h2', {}, t('Веб-панель')), h('div', { class: 'muted' }, t('Если выключить, эта страница перестанет открываться. Включить её обратно можно в приложении ShardDeck MC.')),
       h('div', { class: 'row' }, badge(panel.enabled ? t('включена') : t('выключена'), panel.enabled ? 'running' : ''),
         btn(panel.enabled ? t('Выключить') : t('Включить'), async () => {
-          if (panel.enabled && !ask(t('Выключить веб-панель? Вы потеряете доступ к ней из браузера.'))) return;
+          if (panel.enabled && !(await confirmModal(t('Выключить веб-панель? Вы потеряете доступ к ней из браузера.')))) return;
           const r = await action(api('/api/web-panel', { method: 'PUT', body: { enabled: !panel.enabled } })); if (r) redraw();
         }, panel.enabled ? 'danger' : 'primary')),
       h('div', { class: 'muted' }, t('Адрес веб-панели (белый IP или домен)')),

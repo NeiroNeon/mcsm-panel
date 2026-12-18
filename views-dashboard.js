@@ -53,7 +53,7 @@ async function drawDashboard(view) {
 function serverCard(s, after) {
   const run = isRunning(s.status);
   const act = (path, ok, confirmText) => async () => {
-    if (confirmText && !ask(confirmText)) return;
+    if (confirmText && !(await confirmModal(confirmText))) return;
     await serverAction(s, path, ok);
     after();
   };

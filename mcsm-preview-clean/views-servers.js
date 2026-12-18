@@ -16,7 +16,7 @@ async function drawServers(view) {
   const fill = async () => {
     await loadServers();
     const box = $('srv-list'); if (!box) return;
-    box.replaceChildren(state.servers.length ? h('div', { class: 'servers' }, state.servers.map(s => serverCard(s, fill))) : empty(t('Нет серверов.')));
+    box.replaceChildren(state.servers.length ? h('div', { class: 'servers' }, state.servers.map((s, i) => h('div', { class: 'cardIn', style: 'animation-delay:' + (i * 0.06) + 's' }, serverCard(s, fill)))) : empty(t('Нет серверов.')));
   };
   await fill();
   poll(fill, 4000);
@@ -202,8 +202,9 @@ function drawGeneral(body, s, sum) {
     }, 'primary'));
   });
   const del = async () => {
-    if (!ask(t('Удалить сервер «{0}» вместе с папкой и копиями? Это нельзя отменить.', s.name))) return;
-    if (prompt(t('Для подтверждения введите название сервера:')) !== s.name) return;
+    if (!(await confirmModal(t('Удалить сервер «{0}» вместе с папкой и копиями? Это нельзя отменить.', s.name)))) return;
+    const name = await promptModal(t('Введите название сервера для подтверждения:'), '');
+    if (name !== s.name) return;
     const r = await action(api('/api/servers/' + s.serverId, { method: 'DELETE' }), t('Сервер удалён.'));
     if (r !== undefined) go('servers');
   };
@@ -292,7 +293,7 @@ async function drawGameUpdate(body, s) {
   };
   const start = async () => {
     if (!plan || plan.blocked || plan.targetVersion !== target.value || (plan.build ?? '') !== build.value) return;
-    if (!ask(t('Обновить сервер до версии {0}? Перед обновлением будет сделана копия.', plan.targetVersion))) return;
+    if (!(await confirmModal(t('Обновить сервер до версии {0}? Перед обновлением будет сделана копия.', plan.targetVersion)))) return;
     const r = await action(api(srv2(s, '/game-update'), { method: 'POST', body: { messageId: uuid(), currentVersion: opts.currentVersion, targetVersion: target.value, build: build.value || null, acceptCompatibilityWarnings: accept.input.checked, settings: collectSettings() } }));
     if (!r?.operationId) return;
     const bar = h('div', {});
@@ -357,7 +358,7 @@ function drawCustomCore(body, s) {
       table([t('Параметр'), t('Значение')], [row(t('Файл'), r.fileName), row(t('Размер'), fmtBytes(r.sizeBytes)), row(t('Ядро'), r.detectedCore), row(t('Версия'), r.detectedVersion), row(t('Тип'), r.kind)]),
       ...(r.problems || []).map(p => h('div', { class: 'msg err' }, p)), ...(r.warnings || []).map(p => h('div', { class: 'msg warn' }, p)),
       r.valid ? btn(t('Установить ядро'), async () => {
-        if (!ask(t('Заменить ядро сервера? Прежний файл сохранится копией.'))) return;
+        if (!(await confirmModal(t('Заменить ядро сервера? Прежний файл сохранится копией.')))) return;
         await action(api('/api/servers/' + s.serverId + '/runtime/custom-core', { method: 'POST', body: { sourcePath: corePath, extraJavaArgs: [], launchArgs: [], keepBackup: true } }), t('Ядро установлено.'));
       }, 'primary') : null));
   };

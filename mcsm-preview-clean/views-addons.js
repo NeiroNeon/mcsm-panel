@@ -38,7 +38,7 @@ async function drawAddonList(body) {
             h('div', { class: 'row' },
               btn(a.enabled ? t('Выключить') : t('Включить'), async () => { const r = await action(api(srv('/addons/toggle'), { method: 'POST', body: { ...req, enabled: !a.enabled } })); if (r) { data = r; draw(); } }),
               upd ? btn(t('Обновить'), async () => { const r = await action(api(srv('/addons/update'), { method: 'POST', body: req }), t('Обновлено.')); if (r) { updates.delete(a.fileName); data = r; draw(); } }, 'primary') : null,
-              btn(t('Удалить'), async () => { if (!ask(t('Удалить «{0}»?', a.name || a.fileName))) return; const r = await action(api(srv('/addons/remove'), { method: 'POST', body: req }), t('Удалено.')); if (r) { data = r; draw(); } }, 'danger')));
+              btn(t('Удалить'), async () => { if (!(await confirmModal(t('Удалить «{0}»?', a.name || a.fileName)))) return; const r = await action(api(srv('/addons/remove'), { method: 'POST', body: req }), t('Удалено.')); if (r) { data = r; draw(); } }, 'danger')));
         })) : h('div', { class: 'muted' }, t('Ничего не установлено.'))) : null);
   };
   const src = sourcePicker('.jar,.phar', '/путь/к/файлу.jar');
@@ -111,7 +111,7 @@ async function drawPack(body) {
     info?.installed ? card(h('h2', {}, t('Установленная сборка')), table([t('Параметр'), t('Значение')], [
       row(t('Название'), info.name + ' ' + info.version), row(t('Источник'), info.source), row(t('Установлена'), fmtDate(info.installedAt)), row(t('Файлов'), String(info.fileCount)), row(t('Только для клиента'), String(info.clientFileCount))]),
       info.incomplete ? h('div', { class: 'msg warn' }, t('Установка сборки не завершена.')) : null,
-      info.canRemove ? btn(t('Удалить сборку'), async () => { if (!ask(t('Удалить установленную сборку вместе с её файлами?'))) return; const r = await action(api(srv('/addons/pack/remove'), { method: 'POST' }), t('Сборка удалена.')); if (r) go('addons', { tab: 'pack' }); }, 'danger') : null) : null,
+      info.canRemove ? btn(t('Удалить сборку'), async () => { if (!(await confirmModal(t('Удалить установленную сборку вместе с её файлами?')))) return; const r = await action(api(srv('/addons/pack/remove'), { method: 'POST' }), t('Сборка удалена.')); if (r) go('addons', { tab: 'pack' }); }, 'danger') : null) : null,
     card(h('h2', {}, t('Установить сборку')), h('div', { class: 'muted' }, t('Файл .mrpack (Modrinth) или .zip. Он загрузится на компьютер, где работает Agent.')),
       src.el, btn(t('Установить'), async () => {
         const path = await action(src.resolve()); if (path === undefined) return; if (!path) return showMessage(t('Выберите файл или укажите путь.'), true);
@@ -139,7 +139,7 @@ async function drawBedrockPacks(body) {
         p.isBehavior ? t('Поведение') : t('Ресурсы'), p.version, fmtBytes(p.sizeBytes),
         h('div', { class: 'row' },
           btn(p.active ? t('Отключить') : t('Подключить'), async () => { const r = await action(api(bp + '/toggle', { method: 'POST', body: { isBehavior: p.isBehavior, folderName: p.folderName, enabled: !p.active } })); if (r !== undefined) go('addons'); }, '', { disabled: data.serverRunning || !data.canActivate }),
-          btn(t('Удалить'), async () => { if (!ask(t('Удалить пакет «{0}»?', p.name))) return; const r = await action(api(bp + '/remove', { method: 'POST', body: { isBehavior: p.isBehavior, folderName: p.folderName, enabled: false } })); if (r !== undefined) go('addons'); }, 'danger', { disabled: data.serverRunning })))))
+          btn(t('Удалить'), async () => { if (!(await confirmModal(t('Удалить пакет «{0}»?', p.name)))) return; const r = await action(api(bp + '/remove', { method: 'POST', body: { isBehavior: p.isBehavior, folderName: p.folderName, enabled: false } })); if (r !== undefined) go('addons'); }, 'danger', { disabled: data.serverRunning })))))
         : h('div', { class: 'muted' }, t('Пакетов нет.'))) : null,
     card(h('h2', {}, t('Установить пакет')), h('div', { class: 'muted' }, t('Файл .mcpack, .mcaddon или .zip. Он загрузится на компьютер, где работает Agent. Сервер должен быть остановлен.')),
       src.el, act.el, btn(t('Установить'), async () => {

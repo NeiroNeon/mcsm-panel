@@ -241,10 +241,20 @@ function check(label, checked, attrs) {
   const i = h('input', { type: 'checkbox', checked, ...(attrs || {}) });
   return { el: h('label', { class: 'custom-toggle' }, i, h('div', { class: 'track' }, h('div', { class: 'thumb' })), h('span', {}, label)), input: i };
 }
+function rangeInput(value, min, max, step, attrs) {
+  const input = h('input', { type: 'range', min: String(min), max: String(max), step: String(step ?? 1), value: String(value ?? min), ...(attrs || {}) });
+  const wrap = h('div', { class: 'custom-range' }, input, h('span', { class: 'range-value' }, input.value));
+  input.addEventListener('input', () => { wrap.querySelector('.range-value').textContent = input.value; });
+  Object.defineProperty(wrap, 'value', { get: () => input.value, set: v => { input.value = v; wrap.querySelector('.range-value').textContent = v; } });
+  wrap.addEventListener = (type, listener, opts) => input.addEventListener(type, listener, opts);
+  wrap.removeEventListener = (type, listener, opts) => input.removeEventListener(type, listener, opts);
+  wrap.focus = () => input.focus(); wrap.blur = () => input.blur();
+  return wrap;
+}
 function select(options, value, attrs) {
   const s = h('select', { ...(attrs || {}) }, options.map(([v, l]) => h('option', { value: v }, l)));
   s.value = String(value ?? options[0]?.[0] ?? '');
-  const wrap = h('div', { class: 'custom-input' }, s);
+  const wrap = h('div', { class: 'custom-select' }, s);
   Object.defineProperty(wrap, 'value', { get: () => s.value, set: v => { s.value = v; } });
   wrap.addEventListener = (type, listener, opts) => s.addEventListener(type, listener, opts);
   wrap.removeEventListener = (type, listener, opts) => s.removeEventListener(type, listener, opts);
@@ -262,6 +272,30 @@ function meter(percent, tone) { return h('div', { class: 'meter' }, h('div', { c
 function stat(label, value, sub) { return h('div', { class: 'stat' }, h('span', { class: 'muted' }, label), h('b', {}, value), sub ? h('span', { class: 'muted' }, sub) : null); }
 function section(title, ...children) { return h('div', { class: 'card' }, title ? h('h2', {}, title) : null, children); }
 function ask(question) { return confirm(question); }
+/** Кастомный confirm через модалку. Возвращает Promise<boolean>. */
+function confirmModal(question, okLabel) {
+  return new Promise(resolve => {
+    modal(t('Подтверждение'), (body, close) => {
+      body.append(h('div', { class: 'muted' }, question));
+      body.append(h('div', { class: 'modal-actions' },
+        btn(t('Отмена'), () => { close(); resolve(false); }),
+        btn(okLabel || t('Ок'), () => { close(); resolve(true); }, 'primary')));
+    });
+  });
+}
+/** Кастомный prompt через модалку. Возвращает Promise<string|null>. */
+function promptModal(placeholder, defaultValue) {
+  return new Promise(resolve => {
+    const input = h('input', { type: 'text', value: defaultValue ?? '', placeholder, autocomplete: 'off' });
+    modal(t('Ввод'), (body, close) => {
+      body.append(field(placeholder, input));
+      body.append(h('div', { class: 'modal-actions' },
+        btn(t('Отмена'), () => { close(); resolve(null); }),
+        btn(t('Ок'), () => { close(); resolve(input.value); }, 'primary')));
+      input.focus();
+    });
+  });
+}
 
 /** Вкладки внутри раздела. tabs: [[id, title, drawFn]]. */
 function tabs(items, current, onSelect) {
@@ -374,16 +408,20 @@ function sourcePicker(accept, placeholder) {
   const file = h('input', { type: 'file', accept: accept || null, 'aria-label': t('Выбрать файл') });
   const path = textInput('', { placeholder: placeholder || '/путь/к/файлу', 'aria-label': t('Путь к файлу') });
   const bar = h('div', {});
+  const chosen = h('div', { class: 'muted', style: 'font-size:12px; margin-top:8px;' });
   const dz = h('div', { class: 'drop-zone' },
     h('div', { class: 'dz-icon' }, S('M5 19L9 15l2 2L16 5l2 2l-6 6z')),
     h('div', { class: 'dz-title' }, t('Перетащите файл сюда')),
-    h('div', { class: 'dz-hint' }, t('Или нажмите, чтобы выбрать файл вручную')),
-    file,
-    h('div', { class: 'dz-footer' }, t('Поддерживаемые форматы: {0}', accept || 'все файлы')));
+    h('div', { class: 'dz-hint' }, t('Нажмите на зону или перетащите файл')),
+    chosen,
+    h('div', { class: 'dz-footer' }, t('Поддерживаемые форматы: {0}', accept || 'все файлы')),
+    file);
+  dz.addEventListener('click', () => file.click());
+  file.addEventListener('change', () => {
+    const f = file.files?.[0];
+    chosen.textContent = f ? t('Выбрано: {0}', f.name) : '';
+  });
   const el = h('div', { class: 'stack' },
-    h('div', { class: 'row between' },
-      h('span', { class: 'muted' }, t('Файл с этого компьютера')),
-      btn(t('Обзор'), () => file.click(), '')),
     dz,
     field(t('или путь на компьютере, где работает Agent'), path), bar);
   dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
@@ -391,6 +429,8 @@ function sourcePicker(accept, placeholder) {
   dz.addEventListener('drop', (e) => {
     e.preventDefault(); dz.classList.remove('drag-over');
     const dt = e.dataTransfer; if (dt && dt.files.length) file.files = dt.files;
+    const f = file.files?.[0];
+    chosen.textContent = f ? t('Выбрано: {0}', f.name) : '';
   });
   return {
     el,
@@ -405,6 +445,6 @@ function sourcePicker(accept, placeholder) {
       }
       return path.value.trim() || null;
     },
-    clear() { file.value = ''; path.value = ''; bar.replaceChildren(); }
+    clear() { file.value = ''; path.value = ''; chosen.textContent = ''; bar.replaceChildren(); }
   };
 }
