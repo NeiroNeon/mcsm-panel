@@ -199,7 +199,7 @@ a { color: var(--accent); text-decoration: none; }
 .top .brand { font-family: var(--font-display); font-weight: 900; font-size: 20px; letter-spacing: -0.8px; }
 .spacer { flex: 1; }
 .menu-btn {
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 4px;
   width: 32px; height: 24px;
@@ -248,10 +248,20 @@ nav.side {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   z-index: 50;
-  transform: translateX(-100%);
+  /* На ПК панель всегда видна, не скрыта */
+  transform: none;
   transition: transform 0.3s var(--ease-out-expo);
 }
-.menu-open nav.side { transform: translateX(0); }
+/* На мобильных — скрыта за экраном, выезжает по меню */
+@media (max-width: 800px) {
+  .menu-btn { display: flex; }
+  nav.side { position: fixed; top: 53px; left: 0; bottom: 0; z-index: 60; transform: translateX(-100%); transition: transform .22s cubic-bezier(0.16, 1, 0.3, 1); max-height: none; }
+  .menu-open nav.side { transform: none; box-shadow: 4px 0 16px rgba(0,0,0,0.25); }
+  .who { display: none; }
+  .prop { grid-template-columns: 1fr; }
+  main { padding: 12px; }
+  .data-card { grid-template-columns: 1fr; }
+}
 /* Затемнение фона при открытом меню — должно быть СЛЕВА от навигации */
 .menu-open .body::before {
   content: "";
@@ -465,12 +475,15 @@ tr:hover { background: var(--card-2); }
   border-radius: var(--radius-lg);
   padding: 16px; width: min(520px, 100%);
   box-shadow: var(--shadow-lg);
-  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .modal-exit {
   animation: slideUp 0.22s ease both;
 }
-@keyframes slideDown { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.92) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
 @keyframes slideUp {
   from { transform: translateY(0); opacity: 1; }
   to   { transform: translateY(14px); opacity: 0; }
@@ -766,29 +779,6 @@ tr:hover { background: var(--card-2); }
   display: flex; align-items: center; justify-content: center;
   z-index: 100; padding: 24px 12px; overflow: auto;
 }
-.modal-card {
-  background: var(--bg-elev);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  width: min(520px, 92vw);
-  max-height: 85vh; overflow-y: auto;
-  box-shadow: var(--shadow-lg);
-  animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  position: relative; overflow: hidden;
-}
-.modal-card::before {
-  content: "";
-  position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: var(--accent-gradient);
-}
-.modal-card h2 { margin: 0 0 16px; font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
-.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-@keyframes modalPop {
-  from { opacity: 0; transform: scale(0.92) translateY(12px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
-}
-
 /* Аккордеон (замена системных окон выбора) */
 .accordion { border: 1px solid var(--card-border); border-radius: var(--radius); overflow: hidden; margin-bottom: 8px; background: var(--card); }
 .accordion-item + .accordion-item { border-top: 1px solid var(--row-line); }
@@ -851,24 +841,17 @@ tr:hover { background: var(--card-2); }
 .drop-zone .dz-footer { margin-top: 14px; }
 
 /* Сетка с моушн-дизайном (stagger анимации) */
-.grid.motion,
-.servers.motion,
-.grid.stats.motion {
-  display: grid; gap: 12px;
-}
-.grid.stats.motion { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-.servers.motion { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-.grid.motion .card,
-.servers.motion .card,
-.grid.stats.motion .card {
+.grid .cardIn,
+.servers .cardIn,
+.grid.stats .cardIn {
   animation: cardRise 0.5s var(--ease-spring) both;
 }
-.grid.motion .card:nth-child(1) { animation-delay: 0.04s; }
-.grid.motion .card:nth-child(2) { animation-delay: 0.10s; }
-.grid.motion .card:nth-child(3) { animation-delay: 0.16s; }
-.grid.motion .card:nth-child(4) { animation-delay: 0.22s; }
-.grid.motion .card:nth-child(5) { animation-delay: 0.28s; }
-.grid.motion .card:nth-child(6) { animation-delay: 0.34s; }
+.grid .cardIn:nth-child(1) { animation-delay: 0.04s; }
+.grid .cardIn:nth-child(2) { animation-delay: 0.10s; }
+.grid .cardIn:nth-child(3) { animation-delay: 0.16s; }
+.grid .cardIn:nth-child(4) { animation-delay: 0.22s; }
+.grid .cardIn:nth-child(5) { animation-delay: 0.28s; }
+.grid .cardIn:nth-child(6) { animation-delay: 0.34s; }
 @keyframes cardRise {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -992,15 +975,6 @@ body::before {
 }
 
 /* Адаптив */
-@media (max-width: 800px) {
-  .menu-btn { display: inline-block; }
-  nav.side { position: fixed; top: 53px; left: 0; bottom: 0; z-index: 60; transform: translateX(-100%); transition: transform .22s cubic-bezier(0.16, 1, 0.3, 1); max-height: none; }
-  .menu-open nav.side { transform: none; box-shadow: 4px 0 16px rgba(0,0,0,0.25); }
-  .who { display: none; }
-  .prop { grid-template-columns: 1fr; }
-  main { padding: 12px; }
-  .data-card { grid-template-columns: 1fr; }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .cardIn { animation: none; opacity: 1; }
