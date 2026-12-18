@@ -247,15 +247,16 @@ nav.side {
   max-height: calc(100vh - 53px); overflow: auto;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  z-index: 50;
   transform: translateX(-100%);
   transition: transform 0.3s var(--ease-out-expo);
 }
 .menu-open nav.side { transform: translateX(0); }
-/* Затемнение фона при открытом меню */
+/* Затемнение фона при открытом меню — должно быть СЛЕВА от навигации */
 .menu-open .body::before {
   content: "";
   position: fixed; inset: 0; background: var(--scrim);
-  z-index: 45; backdrop-filter: blur(4px);
+  z-index: 30; backdrop-filter: blur(4px);
 }
 .nav-item {
   display: flex; justify-content: space-between; align-items: center;
@@ -993,7 +994,7 @@ body::before {
 /* Адаптив */
 @media (max-width: 800px) {
   .menu-btn { display: inline-block; }
-  nav.side { position: fixed; top: 53px; left: 0; bottom: 0; z-index: 10; transform: translateX(-100%); transition: transform .22s cubic-bezier(0.16, 1, 0.3, 1); max-height: none; }
+  nav.side { position: fixed; top: 53px; left: 0; bottom: 0; z-index: 60; transform: translateX(-100%); transition: transform .22s cubic-bezier(0.16, 1, 0.3, 1); max-height: none; }
   .menu-open nav.side { transform: none; box-shadow: 4px 0 16px rgba(0,0,0,0.25); }
   .who { display: none; }
   .prop { grid-template-columns: 1fr; }
