@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MCSM — панель управления сервером (мок)</title>
+  <title>ShardDeck MC — панель управления сервером (мок)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
@@ -12,12 +12,12 @@
 </head>
 <body>
   <div id="app"></div>
-  <noscript>MCSM needs JavaScript.</noscript>
+  <noscript>ShardDeck MC needs JavaScript.</noscript>
 
-  <!-- Скелетон-загрузка при открытии (4 секунды) -->
+  <!-- Скелетон-загрузка при открытии (8 секунд) -->
   <div id="skeleton-loader" class="skeleton-loader">
     <div class="skeleton-loader-content">
-      <div class="skeleton-loader-brand">MCSM</div>
+      <div class="skeleton-loader-brand">ShardDeck MC</div>
       <div class="skeleton-loader-skeleton">
         <div class="skeleton lg"></div>
         <div class="skeleton sm"></div>
@@ -31,7 +31,7 @@
   </div>
   <script>
   // ═══════════════════════════════════════════════════════════════
-  // МОК API — подменяет fetch, чтобы панель работала без бэкенда MCSM
+  // МОК API — подменяет fetch, чтобы панель работала без бэкенда ShardDeck MC
   // Вход: логин 123 / пароль 123
   // ══════════════════════════════════════════════════════════════
   (function () {
@@ -438,7 +438,7 @@
     username: 'admin',
     roles: ['Owner']
   };
-  try { sessionStorage.setItem('mcsm-auth', JSON.stringify(state.auth)); } catch {}
+  try { sessionStorage.setItem('sharddeck-auth', JSON.stringify(state.auth)); } catch {}
   </script>
   <script src="views-dashboard.js"></script>
   <script src="views-servers.js"></script>
@@ -458,7 +458,7 @@
       loader.style.transition = 'opacity 0.4s ease';
       setTimeout(() => loader.remove(), 400);
     }
-  }, 4000);
+  }, 8000);
   </script>
 </body>
 </html>

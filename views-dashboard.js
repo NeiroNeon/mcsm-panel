@@ -41,7 +41,7 @@ async function drawDashboard(view) {
         card(stat(t('Время работы'), host ? fmtDuration(host.uptimeSeconds) : '—'))),
       h('div', { class: 'row between' }, h('h2', {}, t('Серверы')), btn(t('Новый сервер'), () => go('servers', { new: 1 }), 'primary')),
       state.servers.length ? h('div', { class: 'servers' }, state.servers.map((s, i) => h('div', { class: 'cardIn', style: 'animation-delay:' + (i * 0.06) + 's' }, serverCard(s, redraw)))) : empty(t('Нет серверов.')),
-      procs && procs.items?.length ? card(h('h2', {}, t('Процессы MCSM')),
+      procs && procs.items?.length ? card(h('h2', {}, t('Процессы ShardDeck MC')),
         table([t('Название'), t('Сервер'), t('ЦП'), t('Память')], procs.items.map(p => row(p.name, p.serverName || '', p.cpuPercent == null ? '—' : num(p.cpuPercent) + '%', fmtMb(p.memoryMb)))),
         h('div', { class: 'muted' }, t('Всего: {0}', fmtMb(procs.totalMb)))) : null);
   };

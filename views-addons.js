@@ -75,7 +75,7 @@ async function drawDeps(body) {
         const job = await action(api(srv('/addons/dependencies/install'), { method: 'POST', body: { slugs } })); if (job) trackAddonJob(out, job);
       }, 'primary')));
   };
-  body.append(card(h('div', { class: 'muted' }, t('Если модам нужны другие моды (например, Fabric API), MCSM найдёт их на Modrinth.')), btn(t('Проверить зависимости'), plan, 'primary')), out);
+  body.append(card(h('div', { class: 'muted' }, t('Если модам нужны другие моды (например, Fabric API), ShardDeck MC найдёт их на Modrinth.')), btn(t('Проверить зависимости'), plan, 'primary')), out);
   const active = await api(srv('/addons/jobs/active')).catch(() => null);
   if (active && !active.isCompleted) trackAddonJob(out, active);
 }

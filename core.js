@@ -1,5 +1,5 @@
 'use strict';
-// Веб-панель MCSM: ядро (язык, DOM-помощники, API, окна, графики). Работает через тот же API, что и приложение.
+// Веб-панель ShardDeck MC: ядро (язык, DOM-помощники, API, окна, графики). Работает через тот же API, что и приложение.
 // Все тексты выводятся через textContent: разметка из данных сервера не разбирается. Стили задаются классами (CSP без inline-стилей).
 
 const STATUS_RU = ['Создан', 'Установка', 'Установлен', 'Запускается', 'Работает', 'Останавливается', 'Остановлен', 'Перезапуск', 'Сбой', 'Восстановление'];
@@ -17,9 +17,9 @@ function t(text, ...args) {
 }
 
 const state = { auth: null, servers: [], serverId: null, message: null, timers: [], gen: 0 };
-try { const raw = sessionStorage.getItem('mcsm-auth'); if (raw) state.auth = JSON.parse(raw); } catch { /* sessionStorage недоступен */ }
+try { const raw = sessionStorage.getItem('sharddeck-auth'); if (raw) state.auth = JSON.parse(raw); } catch { /* sessionStorage недоступен */ }
 function saveAuth() {
-  try { if (state.auth) sessionStorage.setItem('mcsm-auth', JSON.stringify(state.auth)); else sessionStorage.removeItem('mcsm-auth'); } catch { /* ignore */ }
+  try { if (state.auth) sessionStorage.setItem('sharddeck-auth', JSON.stringify(state.auth)); else sessionStorage.removeItem('sharddeck-auth'); } catch { /* ignore */ }
 }
 function isOwner() { return !!state.auth && (state.auth.roles || []).includes('Owner'); }
 function savedServerId() { try { return localStorage.getItem('serverId'); } catch { return null; } }
@@ -68,7 +68,7 @@ function S(path, extra) {
   }));
 }
 
-/** Набор иконок для разделов MCSM. */
+/** Набор иконок для разделов ShardDeck MC. */
 const ICONS = {
   dashboard: 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
   servers: 'M3 3v18h18V3H3zM17 17H7v-6h10v6z',
@@ -215,13 +215,43 @@ function empty(text) { return h('div', { class: 'card muted' }, text); }
 function badge(text, cls) { return h('span', { class: 'badge ' + (cls || '') }, text); }
 function btn(label, onclick, cls, extra) { return h('button', { class: 'btn ' + (cls || ''), onclick, ...(extra || {}) }, label); }
 function field(label, input, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), input, hint ? h('span', { class: 'muted' }, hint) : null); }
-function textInput(value, attrs) { return h('input', { type: 'text', value: value ?? '', autocomplete: 'off', ...(attrs || {}) }); }
-function numInput(value, attrs) { return h('input', { type: 'number', value: value ?? '', ...(attrs || {}) }); }
-function check(label, checked, attrs) { const i = h('input', { type: 'checkbox', checked, ...(attrs || {}) }); return { el: h('label', { class: 'check' }, i, h('span', {}, label)), input: i }; }
+function textInput(value, attrs) {
+  const input = h('input', { type: 'text', value: value ?? '', autocomplete: 'off', ...(attrs || {}) });
+  const wrap = h('div', { class: 'custom-input' }, input);
+  Object.defineProperty(wrap, 'value', { get: () => input.value, set: v => { input.value = v; } });
+  wrap.addEventListener = (type, listener, opts) => input.addEventListener(type, listener, opts);
+  wrap.removeEventListener = (type, listener, opts) => input.removeEventListener(type, listener, opts);
+  wrap.focus = () => input.focus(); wrap.blur = () => input.blur();
+  wrap.classList = input.classList; wrap.setAttribute = (k, v) => input.setAttribute(k, v);
+  wrap.getAttribute = (k) => input.getAttribute(k);
+  return wrap;
+}
+function numInput(value, attrs) {
+  const input = h('input', { type: 'number', value: value ?? '', ...(attrs || {}) });
+  const wrap = h('div', { class: 'custom-input' }, input);
+  Object.defineProperty(wrap, 'value', { get: () => input.value, set: v => { input.value = v; } });
+  wrap.addEventListener = (type, listener, opts) => input.addEventListener(type, listener, opts);
+  wrap.removeEventListener = (type, listener, opts) => input.removeEventListener(type, listener, opts);
+  wrap.focus = () => input.focus(); wrap.blur = () => input.blur();
+  wrap.classList = input.classList; wrap.setAttribute = (k, v) => input.setAttribute(k, v);
+  wrap.getAttribute = (k) => input.getAttribute(k);
+  return wrap;
+}
+function check(label, checked, attrs) {
+  const i = h('input', { type: 'checkbox', checked, ...(attrs || {}) });
+  return { el: h('label', { class: 'custom-toggle' }, i, h('div', { class: 'track' }, h('div', { class: 'thumb' })), h('span', {}, label)), input: i };
+}
 function select(options, value, attrs) {
   const s = h('select', { ...(attrs || {}) }, options.map(([v, l]) => h('option', { value: v }, l)));
   s.value = String(value ?? options[0]?.[0] ?? '');
-  return s;
+  const wrap = h('div', { class: 'custom-input' }, s);
+  Object.defineProperty(wrap, 'value', { get: () => s.value, set: v => { s.value = v; } });
+  wrap.addEventListener = (type, listener, opts) => s.addEventListener(type, listener, opts);
+  wrap.removeEventListener = (type, listener, opts) => s.removeEventListener(type, listener, opts);
+  wrap.focus = () => s.focus(); wrap.blur = () => s.blur();
+  wrap.classList = s.classList; wrap.setAttribute = (k, v) => s.setAttribute(k, v);
+  wrap.getAttribute = (k) => s.getAttribute(k);
+  return wrap;
 }
 function table(head, rows) {
   return h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(c => h('th', {}, c)))), h('tbody', {}, rows)));
@@ -344,9 +374,24 @@ function sourcePicker(accept, placeholder) {
   const file = h('input', { type: 'file', accept: accept || null, 'aria-label': t('Выбрать файл') });
   const path = textInput('', { placeholder: placeholder || '/путь/к/файлу', 'aria-label': t('Путь к файлу') });
   const bar = h('div', {});
+  const dz = h('div', { class: 'drop-zone' },
+    h('div', { class: 'dz-icon' }, S('M5 19L9 15l2 2L16 5l2 2l-6 6z')),
+    h('div', { class: 'dz-title' }, t('Перетащите файл сюда')),
+    h('div', { class: 'dz-hint' }, t('Или нажмите, чтобы выбрать файл вручную')),
+    file,
+    h('div', { class: 'dz-footer' }, t('Поддерживаемые форматы: {0}', accept || 'все файлы')));
   const el = h('div', { class: 'stack' },
-    field(t('Файл с этого компьютера'), file),
+    h('div', { class: 'row between' },
+      h('span', { class: 'muted' }, t('Файл с этого компьютера')),
+      btn(t('Обзор'), () => file.click(), '')),
+    dz,
     field(t('или путь на компьютере, где работает Agent'), path), bar);
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    const dt = e.dataTransfer; if (dt && dt.files.length) file.files = dt.files;
+  });
   return {
     el,
     async resolve() {

@@ -1,5 +1,5 @@
 'use strict';
-// Веб-панель MCSM: ядро (язык, DOM-помощники, API, окна, графики). Работает через тот же API, что и приложение.
+// Веб-панель ShardDeck MC: ядро (язык, DOM-помощники, API, окна, графики). Работает через тот же API, что и приложение.
 // Все тексты выводятся через textContent: разметка из данных сервера не разбирается. Стили задаются классами (CSP без inline-стилей).
 
 const STATUS_RU = ['Создан', 'Установка', 'Установлен', 'Запускается', 'Работает', 'Останавливается', 'Остановлен', 'Перезапуск', 'Сбой', 'Восстановление'];
@@ -17,9 +17,9 @@ function t(text, ...args) {
 }
 
 const state = { auth: null, servers: [], serverId: null, message: null, timers: [], gen: 0 };
-try { const raw = sessionStorage.getItem('mcsm-auth'); if (raw) state.auth = JSON.parse(raw); } catch { /* sessionStorage недоступен */ }
+try { const raw = sessionStorage.getItem('sharddeck-auth'); if (raw) state.auth = JSON.parse(raw); } catch { /* sessionStorage недоступен */ }
 function saveAuth() {
-  try { if (state.auth) sessionStorage.setItem('mcsm-auth', JSON.stringify(state.auth)); else sessionStorage.removeItem('mcsm-auth'); } catch { /* ignore */ }
+  try { if (state.auth) sessionStorage.setItem('sharddeck-auth', JSON.stringify(state.auth)); else sessionStorage.removeItem('sharddeck-auth'); } catch { /* ignore */ }
 }
 function isOwner() { return !!state.auth && (state.auth.roles || []).includes('Owner'); }
 function savedServerId() { try { return localStorage.getItem('serverId'); } catch { return null; } }
@@ -68,7 +68,7 @@ function S(path, extra) {
   }));
 }
 
-/** Набор иконок для разделов MCSM. */
+/** Набор иконок для разделов ShardDeck MC. */
 const ICONS = {
   dashboard: 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
   servers: 'M3 3v18h18V3H3zM17 17H7v-6h10v6z',

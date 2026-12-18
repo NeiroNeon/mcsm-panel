@@ -34,7 +34,7 @@ async function drawCreateWizard(view) {
   const ramMax = numInput(2048, { min: 1024, step: 256 });
   const desc = textInput('');
   const eula = check(t('Принимаю условия EULA Minecraft (minecraft.net/eula)'), false);
-  const autoStart = check(t('Запускать вместе с MCSM'), false);
+  const autoStart = check(t('Запускать вместе с ShardDeck MC'), false);
   const autoRestart = check(t('Перезапускать после сбоя'), true);
   const startAfter = check(t('Запустить после установки'), true);
   const installRt = check(t('Скачать и установить ядро и Java'), true);
@@ -184,7 +184,7 @@ async function drawServerPage(view, id) {
 function drawGeneral(body, s, sum) {
   const name = textInput(s.name), desc = textInput(s.description), port = numInput(s.port);
   const rmin = numInput(s.ramMinMb, { min: 1024, step: 256 }), rmax = numInput(s.ramMaxMb, { min: 1024, step: 256 });
-  const autoStart = check(t('Запускать вместе с MCSM'), s.autoStart), autoRestart = check(t('Перезапускать после сбоя'), s.autoRestart);
+  const autoStart = check(t('Запускать вместе с ShardDeck MC'), s.autoStart), autoRestart = check(t('Перезапускать после сбоя'), s.autoRestart);
   const running = sum && isRunning(sum.status);
   const save = async () => {
     if (Number(rmin.value) < 1024) return showMessage(t('Минимум памяти не может быть меньше 1024 МБ.'), true);
@@ -273,7 +273,7 @@ async function drawProps(body, s) {
 // ───────── Обновление версии игры ─────────
 
 async function drawGameUpdate(body, s) {
-  if (![0, 1, 2, 3, 4, 5, 8, 9, 10].includes(s.coreType)) { body.append(empty(t('Для этого ядра обновление версии через MCSM недоступно.'))); return; }
+  if (![0, 1, 2, 3, 4, 5, 8, 9, 10].includes(s.coreType)) { body.append(empty(t('Для этого ядра обновление версии через ShardDeck MC недоступно.'))); return; }
   const [opts, settings] = await Promise.all([api(srv2(s, '/game-update/options')), api(srv2(s, '/game-update/settings'))]);
   const target = select(opts.versions.map(v => [v, v]), opts.versions[0]);
   const build = select([['', t('Последняя')]], '');

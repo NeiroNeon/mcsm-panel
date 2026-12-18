@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MCSM — панель управления сервером (локальный превью с мок-API)</title>
+  <title>ShardDeck MC — панель управления сервером (локальный превью с мок-API)</title>
   <style>
 /* style.css — встроено для локального просмотра */
 :root {
@@ -260,7 +260,7 @@ th { font-size: 12px; color: var(--text-muted); font-weight: 700; }
 </head>
 <body>
   <div id="app"></div>
-  <noscript>MCSM needs JavaScript.</noscript>
+  <noscript>ShardDeck MC needs JavaScript.</noscript>
   <script>
 // ============================================================
 //  MOCK API — заглушки для локального просмотра без сервера
@@ -435,7 +435,7 @@ th { font-size: 12px; color: var(--text-muted); font-weight: 700; }
     if (path === '/api/system/storage/orphans/delete' && method === 'POST') return ok({ bytesFreed: 0 });
     if (path === '/api/system/resources' && method === 'GET') return ok({ reserveMb: 256, blockStartWhenNotEnough: false });
     if (path === '/api/system/resources' && method === 'PUT') return ok({ ok: true });
-    if (path === '/api/system/service-logs' && method === 'GET') return ok([ { service: 'mcsm-agent', line: '[INFO] Agent started' }, { service: 'mcsm-webhub', line: '[INFO] WebHub started' } ]);
+    if (path === '/api/system/service-logs' && method === 'GET') return ok([ { service: 'sharddeck-agent', line: '[INFO] Agent started' }, { service: 'sharddeck-webhub', line: '[INFO] WebHub started' } ]);
     if (path === '/api/system/maintenance' && method === 'GET') return ok({ enabled: false });
     if (path === '/api/system/maintenance' && method === 'PUT') return ok({ ok: true });
     if (path === '/api/web-panel' && method === 'GET') return ok({ enabled: true, host: '', url: 'http://localhost:8080' });
@@ -556,7 +556,7 @@ const EN = {
  "нужен для": "required by",
  "Будет установлено": "Will be installed",
  "Установить выбранное": "Install selected",
- "Если модам нужны другие моды (например, Fabric API), MCSM найдёт их на Modrinth.": "If mods need other mods (for example Fabric API), MCSM finds them on Modrinth.",
+ "Если модам нужны другие моды (например, Fabric API), ShardDeck MC найдёт их на Modrinth.": "If mods need other mods (for example Fabric API), ShardDeck MC finds them on Modrinth.",
  "Проверить зависимости": "Check dependencies",
  "Выполняется": "In progress",
  "Отменить": "Cancel",
@@ -604,7 +604,7 @@ const EN = {
  "свободно {0}": "{0} free",
  "Время работы": "Uptime",
  "Новый сервер": "New server",
- "Процессы MCSM": "MCSM processes",
+ "Процессы ShardDeck MC": "ShardDeck MC processes",
  "ЦП": "CPU",
  "Всего: {0}": "Total: {0}",
  "порт": "port",
@@ -816,7 +816,7 @@ const EN = {
  "Последняя копия: {0}": "Last backup: {0}",
  "Импорт сервера": "Import server",
  "Принимаю условия EULA Minecraft (minecraft.net/eula)": "I accept the Minecraft EULA (minecraft.net/eula)",
- "Запускать вместе с MCSM": "Start together with MCSM",
+ "Запускать вместе с ShardDeck MC": "Start together with ShardDeck MC",
  "Перезапускать после сбоя": "Restart after a crash",
  "Запустить после установки": "Start after installation",
  "Скачать и установить ядро и Java": "Download and install the core and Java",
@@ -872,7 +872,7 @@ const EN = {
  "Ничего не найдено.": "Nothing found.",
  "Файл server.properties ещё не создан. Он появится после первого запуска сервера.": "server.properties does not exist yet. It appears after the first start of the server.",
  "Новое значение вступит в силу после перезапуска сервера.": "The new value takes effect after the server restarts.",
- "Для этого ядра обновление версии через MCSM недоступно.": "MCSM does not support updating this core.",
+ "Для этого ядра обновление версии через ShardDeck MC недоступно.": "ShardDeck MC does not support updating this core.",
  "Ручное обновление Minecraft": "Manual Minecraft update",
  "Более новых версий для этого ядра нет.": "No newer versions are available for this core.",
  "Последняя": "Latest",
@@ -949,9 +949,9 @@ function t(text, ...args) {
 }
 
 const state = { auth: null, servers: [], serverId: null, message: null, timers: [], gen: 0 };
-try { const raw = sessionStorage.getItem('mcsm-auth'); if (raw) state.auth = JSON.parse(raw); } catch { /* sessionStorage недоступен */ }
+try { const raw = sessionStorage.getItem('sharddeck-auth'); if (raw) state.auth = JSON.parse(raw); } catch { /* sessionStorage недоступен */ }
 function saveAuth() {
-  try { if (state.auth) sessionStorage.setItem('mcsm-auth', JSON.stringify(state.auth)); else sessionStorage.removeItem('mcsm-auth'); } catch { /* ignore */ }
+  try { if (state.auth) sessionStorage.setItem('sharddeck-auth', JSON.stringify(state.auth)); else sessionStorage.removeItem('sharddeck-auth'); } catch { /* ignore */ }
 }
 function isOwner() { return !!state.auth && (state.auth.roles || []).includes('Owner'); }
 function savedServerId() { try { return localStorage.getItem('serverId'); } catch { return null; } }
@@ -1295,7 +1295,7 @@ async function drawDashboard(view) {
         card(stat(t('Время работы'), host ? fmtDuration(host.uptimeSeconds) : '—'))),
       h('div', { class: 'row between' }, h('h2', {}, t('Серверы')), btn(t('Новый сервер'), () => go('servers', { new: 1 }), 'primary')),
       state.servers.length ? h('div', { class: 'servers' }, state.servers.map(s => serverCard(s, redraw))) : empty(t('Нет серверов.')),
-      procs && procs.items?.length ? card(h('h2', {}, t('Процессы MCSM')),
+      procs && procs.items?.length ? card(h('h2', {}, t('Процессы ShardDeck MC')),
         table([t('Название'), t('Сервер'), t('ЦП'), t('Память')], procs.items.map(p => row(p.name, p.serverName || '', p.cpuPercent == null ? '—' : num(p.cpuPercent) + '%', fmtMb(p.memoryMb)))),
         h('div', { class: 'muted' }, t('Всего: {0}', fmtMb(procs.totalMb)))) : null);
   };
@@ -1361,7 +1361,7 @@ async function drawCreateWizard(view) {
   const ramMax = numInput(2048, { min: 1024, step: 256 });
   const desc = textInput('');
   const eula = check(t('Принимаю условия EULA Minecraft (minecraft.net/eula)'), false);
-  const autoStart = check(t('Запускать вместе с MCSM'), false);
+  const autoStart = check(t('Запускать вместе с ShardDeck MC'), false);
   const autoRestart = check(t('Перезапускать после сбоя'), true);
   const startAfter = check(t('Запустить после установки'), true);
   const installRt = check(t('Скачать и установить ядро и Java'), true);
@@ -1506,7 +1506,7 @@ async function drawServerPage(view, id) {
 function drawGeneral(body, s, sum) {
   const name = textInput(s.name), desc = textInput(s.description), port = numInput(s.port);
   const rmin = numInput(s.ramMinMb, { min: 1024, step: 256 }), rmax = numInput(s.ramMaxMb, { min: 1024, step: 256 });
-  const autoStart = check(t('Запускать вместе с MCSM'), s.autoStart), autoRestart = check(t('Перезапускать после сбоя'), s.autoRestart);
+  const autoStart = check(t('Запускать вместе с ShardDeck MC'), s.autoStart), autoRestart = check(t('Перезапускать после сбоя'), s.autoRestart);
   const running = sum && isRunning(sum.status);
   const save = async () => {
     if (Number(rmin.value) < 1024) return showMessage(t('Минимум памяти не может быть меньше 1024 МБ.'), true);
@@ -1591,7 +1591,7 @@ async function drawProps(body, s) {
 }
 
 async function drawGameUpdate(body, s) {
-  if (![0, 1, 2, 3, 4, 5, 8, 9, 10].includes(s.coreType)) { body.append(empty(t('Для этого ядра обновление версии через MCSM недоступно.'))); return; }
+  if (![0, 1, 2, 3, 4, 5, 8, 9, 10].includes(s.coreType)) { body.append(empty(t('Для этого ядра обновление версии через ShardDeck MC недоступно.'))); return; }
   const [opts, settings] = await Promise.all([api(srv2(s, '/game-update/options')), api(srv2(s, '/game-update/settings'))]);
   const target = select(opts.versions.map(v => [v, v]), opts.versions[0]);
   const build = select([['', t('Последняя')]], '');
@@ -1897,7 +1897,7 @@ async function drawDeps(body) {
         const job = await action(api(srv('/addons/dependencies/install'), { method: 'POST', body: { slugs } })); if (job) trackAddonJob(out, job);
       }, 'primary')));
   };
-  body.append(card(h('div', { class: 'muted' }, t('Если модам нужны другие моды (например, Fabric API), MCSM найдёт их на Modrinth.')), btn(t('Проверить зависимости'), plan, 'primary')), out);
+  body.append(card(h('div', { class: 'muted' }, t('Если модам нужны другие моды (например, Fabric API), ShardDeck MC найдёт их на Modrinth.')), btn(t('Проверить зависимости'), plan, 'primary')), out);
   const active = await api(srv('/addons/jobs/active')).catch(() => null);
   if (active && !active.isCompleted) trackAddonJob(out, active);
 }
@@ -2363,7 +2363,7 @@ async function drawRemote(body) {
   const port = numInput(st.port, { min: 1024, max: 65535 });
   const out = h('div', {});
   body.append(
-    card(h('h2', {}, t('Удалённое подключение')), h('div', { class: 'muted' }, t('Другие администраторы подключаются из приложения MCSM по приглашению. Нужен проброс порта или VPN.')),
+    card(h('h2', {}, t('Удалённое подключение')), h('div', { class: 'muted' }, t('Другие администраторы подключаются из приложения ShardDeck MC по приглашению. Нужен проброс порта или VPN.')),
       st.restartRequired ? h('div', { class: 'msg warn' }, t('Изменения вступят в силу после перезапуска WebHub.')) : null, st.lastError ? h('div', { class: 'msg err' }, st.lastError) : null,
       on.el, field(t('Порт'), port),
       h('div', { class: 'row' }, btn(t('Сохранить'), async () => { const r = await action(api('/api/remote/settings', { method: 'PUT', body: { enabled: on.input.checked, port: Number(port.value) } }), t('Сохранено.')); if (r) redraw(); }, 'primary'),
@@ -2387,7 +2387,7 @@ async function drawSystem(body) {
   const logsBox = h('div', {});
   const hostInput = h('input', { type: 'text', placeholder: '203.0.113.5', value: panel.host || '' });
   body.append(
-    card(h('h2', {}, t('Веб-панель')), h('div', { class: 'muted' }, t('Если выключить, эта страница перестанет открываться. Включить её обратно можно в приложении MCSM.')),
+    card(h('h2', {}, t('Веб-панель')), h('div', { class: 'muted' }, t('Если выключить, эта страница перестанет открываться. Включить её обратно можно в приложении ShardDeck MC.')),
       h('div', { class: 'row' }, badge(panel.enabled ? t('включена') : t('выключена'), panel.enabled ? 'running' : ''),
         btn(panel.enabled ? t('Выключить') : t('Включить'), async () => {
           if (panel.enabled && !ask(t('Выключить веб-панель? Вы потеряете доступ к ней из браузера.'))) return;
@@ -2405,7 +2405,7 @@ async function drawSystem(body) {
     card(h('h2', {}, t('Журналы служб')), h('div', { class: 'muted' }, t('Последние строки журналов Agent и WebHub (секреты скрыты).')),
       btn(t('Показать журналы'), async () => {
         const r = await action(api('/api/system/service-logs')); if (!r) return;
-        logsBox.replaceChildren(...['mcsm-agent', 'mcsm-webhub'].map(svc => h('div', {}, h('h3', {}, svc), h('pre', { class: 'log' }, r.filter(l => l.service === svc).map(l => l.line).join('\n') || t('Журнал пуст.')))));
+        logsBox.replaceChildren(...['sharddeck-agent', 'sharddeck-webhub'].map(svc => h('div', {}, h('h3', {}, svc), h('pre', { class: 'log' }, r.filter(l => l.service === svc).map(l => l.line).join('\n') || t('Журнал пуст.')))));
       }), logsBox));
 }
 
@@ -2456,7 +2456,7 @@ function render() {
       h('header', { class: 'top' },
         h('button', { class: 'btn menu-btn', 'aria-label': t('Меню'), onclick: () => root.classList.toggle('menu-open') }, '☰'),
         h('div', { class: 'row' },
-          h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'MCSM')),
+          h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
           h('span', { class: 'muted who' }, state.auth.username || '')),
         h('div', { class: 'accent-line' }),
         h('span', { class: 'spacer' }),
@@ -2524,7 +2524,7 @@ async function renderLogin() {
   const recover = h('a', { href: '#', class: 'muted', onclick: e => { e.preventDefault(); drawRecover(); } }, t('Забыли пароль?'));
   root.append(h('div', { class: 'login' }, h('div', { class: 'card' },
     h('div', { class: 'row' },
-      h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'MCSM')),
+      h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
       langBtn),
     h('div', { class: 'accent-line' }),
     user, pass,

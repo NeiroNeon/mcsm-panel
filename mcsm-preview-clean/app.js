@@ -45,7 +45,7 @@ function render() {
       h('header', { class: 'top' },
         h('button', { class: 'btn menu-btn', 'aria-label': t('Меню'), onclick: () => root.classList.toggle('menu-open') }, '☰'),
         h('div', { class: 'row' },
-          h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'MCSM')),
+          h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
           h('span', { class: 'muted who' }, state.auth.username || '')),
         h('div', { class: 'accent-line' }),
         h('span', { class: 'spacer' }),
@@ -116,7 +116,7 @@ async function renderLogin() {
   const recover = h('a', { href: '#', class: 'muted', onclick: e => { e.preventDefault(); drawRecover(); } }, t('Забыли пароль?'));
   root.append(h('div', { class: 'login' }, h('div', { class: 'card' },
     h('div', { class: 'row' },
-      h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'MCSM')),
+      h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
       langBtn),
     h('div', { class: 'accent-line' }),
     user, pass,

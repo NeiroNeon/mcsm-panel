@@ -159,7 +159,7 @@ async function drawRemote(body) {
   const port = numInput(st.port, { min: 1024, max: 65535 });
   const out = h('div', {});
   body.append(
-    card(h('h2', {}, t('Удалённое подключение')), h('div', { class: 'muted' }, t('Другие администраторы подключаются из приложения MCSM по приглашению. Нужен проброс порта или VPN.')),
+    card(h('h2', {}, t('Удалённое подключение')), h('div', { class: 'muted' }, t('Другие администраторы подключаются из приложения ShardDeck MC по приглашению. Нужен проброс порта или VPN.')),
       st.restartRequired ? h('div', { class: 'msg warn' }, t('Изменения вступят в силу после перезапуска WebHub.')) : null, st.lastError ? h('div', { class: 'msg err' }, st.lastError) : null,
       on.el, field(t('Порт'), port),
       h('div', { class: 'row' }, btn(t('Сохранить'), async () => { const r = await action(api('/api/remote/settings', { method: 'PUT', body: { enabled: on.input.checked, port: Number(port.value) } }), t('Сохранено.')); if (r) redraw(); }, 'primary'),
@@ -185,7 +185,7 @@ async function drawSystem(body) {
   const logsBox = h('div', {});
   const hostInput = h('input', { type: 'text', placeholder: '203.0.113.5', value: panel.host || '' });
   body.append(
-    card(h('h2', {}, t('Веб-панель')), h('div', { class: 'muted' }, t('Если выключить, эта страница перестанет открываться. Включить её обратно можно в приложении MCSM.')),
+    card(h('h2', {}, t('Веб-панель')), h('div', { class: 'muted' }, t('Если выключить, эта страница перестанет открываться. Включить её обратно можно в приложении ShardDeck MC.')),
       h('div', { class: 'row' }, badge(panel.enabled ? t('включена') : t('выключена'), panel.enabled ? 'running' : ''),
         btn(panel.enabled ? t('Выключить') : t('Включить'), async () => {
           if (panel.enabled && !ask(t('Выключить веб-панель? Вы потеряете доступ к ней из браузера.'))) return;
@@ -203,6 +203,6 @@ async function drawSystem(body) {
     card(h('h2', {}, t('Журналы служб')), h('div', { class: 'muted' }, t('Последние строки журналов Agent и WebHub (секреты скрыты).')),
       btn(t('Показать журналы'), async () => {
         const r = await action(api('/api/system/service-logs')); if (!r) return;
-        logsBox.replaceChildren(...['mcsm-agent', 'mcsm-webhub'].map(svc => h('div', {}, h('h3', {}, svc), h('pre', { class: 'log' }, r.filter(l => l.service === svc).map(l => l.line).join('\n') || t('Журнал пуст.')))));
+        logsBox.replaceChildren(...['sharddeck-agent', 'sharddeck-webhub'].map(svc => h('div', {}, h('h3', {}, svc), h('pre', { class: 'log' }, r.filter(l => l.service === svc).map(l => l.line).join('\n') || t('Журнал пуст.')))));
       }), logsBox));
 }
