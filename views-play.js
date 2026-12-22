@@ -14,8 +14,8 @@ const LEVEL_CLASS = { 3: 'lvl-warn', 4: 'lvl-err', 5: 'lvl-err' };
 async function drawConsole(view) {
   if (!state.servers.length) { view.append(empty(t('Нет серверов.'))); return; }
   const out = h('div', { class: 'console', id: 'console', role: 'log', tabindex: '0' });
-  const input = h('input', { type: 'text', placeholder: t('Команда'), 'aria-label': t('Команда'), autocomplete: 'off' });
-  const search = h('input', { type: 'text', placeholder: t('Поиск в консоли'), 'aria-label': t('Поиск в консоли') });
+  const input = rawInput({ type: 'text', placeholder: t('Команда'), 'aria-label': t('Команда'), autocomplete: 'off' });
+  const search = rawInput({ type: 'text', placeholder: t('Поиск в консоли'), 'aria-label': t('Поиск в консоли') });
   const minLevel = select([['0', t('Все')], ['3', t('Предупреждения и ошибки')], ['4', t('Только ошибки')]], '0', { 'aria-label': t('Уровень') });
   const history = []; let hi = 0, lines = [];
   const server = () => currentServer();
@@ -90,7 +90,7 @@ async function drawPlayers(view) {
           btn(t('В белый список'), () => add.value.trim() && post('whitelist', add.value.trim())), btn(t('Оператор'), () => add.value.trim() && op(add.value.trim())),
           btn(t('Забанить'), () => add.value.trim() && ban(add.value.trim()), 'danger'), btn(t('Разбанить'), () => add.value.trim() && post('unban', add.value.trim())))),
         card(h('h2', {}, t('Сейчас на сервере')), players.length ? table([t('Игрок'), 'UUID', t('Действия')], players.map((p, i) => h('tr', { class: 'cardIn', style: 'animation-delay:' + (i * 0.05) + 's' }, row(p.username, p.uuid || '—',
-          h('div', { class: 'row' }, btn(t('Выгнать'), () => kick(p.username)), btn(t('Оператор'), () => op(p.username)), btn(t('Белый список'), () => post('whitelist', p.username)), btn(t('Забанить'), () => ban(p.username), 'danger'))))) : h('div', { class: 'muted' }, t('Нет игроков онлайн.'))));
+          h('div', { class: 'row' }, btn(t('Выгнать'), () => kick(p.username)), btn(t('Оператор'), () => op(p.username)), btn(t('Белый список'), () => post('whitelist', p.username)), btn(t('Забанить'), () => ban(p.username), 'danger')))))) : h('div', { class: 'muted' }, t('Нет игроков онлайн.'))));
     };
     await fill(); poll(async () => { if (document.activeElement?.tagName !== 'INPUT') await fill(); }, 5000);
   } else if (cur === 'known') {
@@ -137,14 +137,14 @@ async function drawBackups(view) {
       h('div', { class: 'row' },
         btn(t('Проверить'), async () => { const r = await action(api(srv('/backups/' + b.backupId + '/verify'), { method: 'POST' })); if (r) { showMessage(r.valid ? t('Копия целая.') : t('Копия повреждена.'), !r.valid); } }),
         btn(t('Восстановить'), async () => { if (!(await confirmModal(t('Восстановить сервер из копии от {0}? Текущие файлы будут заменены.', fmtDate(b.createdAt))))) return; await action(api(srv('/backups/' + b.backupId + '/restore'), { method: 'POST' }), t('Копия восстановлена.')); }),
-        btn(t('Удалить'), async () => { if (!(await confirmModal(t('Удалить копию от {0}?', fmtDate(b.createdAt))))) return; const r = await action(api(srv('/backups/' + b.backupId), { method: 'DELETE' }), t('Копия удалена.')); if (r !== undefined) reload(); }, 'danger'))))) : h('div', { class: 'muted' }, t('Нет копий.'))));
+        btn(t('Удалить'), async () => { if (!(await confirmModal(t('Удалить копию от {0}?', fmtDate(b.createdAt))))) return; const r = await action(api(srv('/backups/' + b.backupId), { method: 'DELETE' }), t('Копия удалена.')); if (r !== undefined) reload(); }, 'danger')))))) : h('div', { class: 'muted' }, t('Нет копий.'))));
 }
 
 async function drawSchedule(body) {
   const sch = await api(srv('/backups/schedule'));
   const enabled = check(t('Делать копии автоматически'), sch.enabled);
   const mode = select([['0', t('Раз в день')], ['1', t('Через интервал')]], sch.mode);
-  const time = h('input', { type: 'time', value: sch.timeOfDay || '04:00' });
+  const time = rawInput({ type: 'time', value: sch.timeOfDay || '04:00' });
   const hours = numInput(sch.intervalHours, { min: 1, max: 168 });
   const keep = numInput(sch.keep, { min: 1, max: 1000 });
   const pause = check(t('Приостанавливать запись мира на время копии'), sch.pauseWrites);

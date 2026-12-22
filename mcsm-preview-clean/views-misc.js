@@ -100,7 +100,7 @@ async function drawAudit(view) {
   view.append(tabs([['actions', t('Действия')], ['security', t('События безопасности')]], cur, tab => go('audit', { tab })), body);
   const names = new Map(state.servers.map(s => [s.serverId, s.name]));
   const rowsFor = (items) => items.map(e => { const a = auditText(e.action); return { e, a, obj: e.entityType === 'Server' ? (names.get(e.entityId) || t('удалённый сервер')) : '' }; });
-  const search = h('input', { type: 'text', placeholder: t('Поиск'), 'aria-label': t('Поиск') });
+  const search = rawInput({ type: 'text', placeholder: t('Поиск'), 'aria-label': t('Поиск') });
   const days = select([['1', t('За сутки')], ['7', t('За неделю')], ['30', t('За месяц')], ['0', t('За всё время')]], '7', { 'aria-label': t('Период') });
   const server = select([['', t('Все серверы')], ...state.servers.map(s => [s.serverId, s.name])], '', { 'aria-label': t('Сервер') });
   const box = h('div', {});

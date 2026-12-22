@@ -20,9 +20,9 @@ function ownerOnlyNote() { return isOwner() ? null : h('div', { class: 'muted' }
 
 async function drawProfile(body) {
   const me = await api('/api/auth/me').catch(() => null);
-  const cur = h('input', { type: 'password', autocomplete: 'current-password' }), n1 = h('input', { type: 'password', autocomplete: 'new-password' }), n2 = h('input', { type: 'password', autocomplete: 'new-password' });
+  const cur = rawInput({ type: 'password', autocomplete: 'current-password' }), n1 = rawInput({ type: 'password', autocomplete: 'new-password' }), n2 = rawInput({ type: 'password', autocomplete: 'new-password' });
   const codeOut = h('div', {});
-  const pw = h('input', { type: 'password', autocomplete: 'current-password' });
+  const pw = rawInput({ type: 'password', autocomplete: 'current-password' });
   body.append(
     card(h('h2', {}, t('Аккаунт')), table([t('Параметр'), t('Значение')], [row(t('Имя'), state.auth.username), row(t('Роли'), (state.auth.roles || []).join(', ')), row(t('Последний вход'), me?.lastLogin ? fmtDate(me.lastLogin) : '—')])),
     card(h('h2', {}, t('Смена пароля')), h('div', { class: 'form-grid' }, field(t('Текущий пароль'), cur), field(t('Новый пароль'), n1), field(t('Повторите пароль'), n2)),
@@ -111,7 +111,7 @@ async function drawAccess(body) {
   const idleOn = check(t('Останавливать пустые серверы, запущенные гостем'), idle.enabled);
   const idleMin = numInput(idle.minutes, { min: 1, max: 1440 });
   const addUser = () => modal(t('Новый пользователь'), (m, close) => {
-    const u = textInput(''), p = h('input', { type: 'password', autocomplete: 'new-password' }), role = select([['Admin', t('Администратор')], ['Viewer', t('Наблюдатель')]], 'Admin');
+    const u = textInput(''), p = rawInput({ type: 'password', autocomplete: 'new-password' }), role = select([['Admin', t('Администратор')], ['Viewer', t('Наблюдатель')]], 'Admin');
     m.append(field(t('Имя пользователя'), u), field(t('Пароль'), p), field(t('Роль'), role), btn(t('Создать'), async () => {
       const r = await action(api('/api/users', { method: 'POST', body: { username: u.value.trim(), password: p.value, roles: [role.value] } }), t('Пользователь создан.'));
       if (r) { close(); redraw(); }
@@ -132,7 +132,7 @@ async function drawAccess(body) {
       }, 'primary'));
   });
   const reset = u => modal(t('Новый пароль для {0}', u.username), (m, close) => {
-    const p = h('input', { type: 'password', autocomplete: 'new-password' });
+    const p = rawInput({ type: 'password', autocomplete: 'new-password' });
     m.append(field(t('Новый пароль'), p), btn(t('Сменить пароль'), async () => {
       const r = await action(api('/api/users/' + u.userId + '/reset-password', { method: 'POST', body: { newPassword: p.value } }), t('Пароль изменён.')); if (r !== undefined) close();
     }, 'primary'));
@@ -183,7 +183,7 @@ async function drawRemote(body) {
 async function drawSystem(body) {
   const [panel, maint] = await Promise.all([api('/api/web-panel'), api('/api/system/maintenance').catch(() => ({ enabled: false }))]);
   const logsBox = h('div', {});
-  const hostInput = h('input', { type: 'text', placeholder: '203.0.113.5', value: panel.host || '' });
+  const hostInput = rawInput({ type: 'text', placeholder: '203.0.113.5', value: panel.host || '' });
   body.append(
     card(h('h2', {}, t('Веб-панель')), h('div', { class: 'muted' }, t('Если выключить, эта страница перестанет открываться. Включить её обратно можно в приложении ShardDeck MC.')),
       h('div', { class: 'row' }, badge(panel.enabled ? t('включена') : t('выключена'), panel.enabled ? 'running' : ''),

@@ -56,7 +56,7 @@ async function drawWorlds(view) {
           if (!(await confirmModal(t('Удалить мир «{0}»? Перед удалением он будет упакован в архив.', w.name)))) return;
           const r = await action(api(srv('/worlds/' + encodeURIComponent(w.name)), { method: 'DELETE' }));
           if (r) { await redraw(); showMessage(t('Мир удалён. Архив: {0}', r.path), false); }
-        }, 'danger', { disabled: locked || w.isActive }))))) : h('div', { class: 'muted' }, t('Нет миров.'))));
+        }, 'danger', { disabled: locked || w.isActive })))))) : h('div', { class: 'muted' }, t('Нет миров.')))) ;
 }
 
 async function drawWorldSettings(view, name) {

@@ -227,7 +227,7 @@ async function drawProps(body, s) {
   const values = data.values || [];
   const changed = {};
   let filter = '';
-  const search = h('input', { type: 'text', placeholder: t('Поиск'), 'aria-label': t('Поиск') });
+  const search = rawInput({ type: 'text', placeholder: t('Поиск'), 'aria-label': t('Поиск') });
   const box = h('div', {});
   const status = h('span', { class: 'muted' }, t('Изменений нет.'));
   const save = h('button', { class: 'btn primary', disabled: true, onclick: async () => {
@@ -241,7 +241,7 @@ async function drawProps(body, s) {
     if (d?.kind === 'bool') input = select([['true', t('Да')], ['false', t('Нет')]], v.value);
     else if (d?.kind === 'choice') input = select((d.options || []).map(o => [o, o]), v.value);
     else if (d?.kind === 'int') input = numInput(v.value, { min: d.min, max: d.max });
-    else input = h('input', { type: v.isSecret ? 'password' : 'text', autocomplete: 'off', value: v.value });
+    else input = rawInput({ type: v.isSecret ? 'password' : 'text', autocomplete: 'off', value: v.value });
     input.setAttribute('aria-label', v.key);
     const onChange = () => {
       const val = String(input.value);

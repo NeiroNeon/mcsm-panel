@@ -51,6 +51,7 @@ function render() {
           h('span', { class: 'muted who' }, state.auth.username || '')),
         h('div', { class: 'accent-line' }),
         h('span', { class: 'spacer' }),
+        themeBtn(),
         langBtn,
         h('button', { class: 'btn', onclick: () => logout(false) }, t('Выйти'))),
       h('div', { class: 'body' }, nav, h('main', {}, h('div', { id: 'msg' }), h('div', { id: 'view' })))));
@@ -58,6 +59,14 @@ function render() {
   renderPage();
 }
 function closeMenu() { root.classList.remove('menu-open'); }
+
+/** Кнопка смены темы: ☀ светлая / ☾ тёмная. */
+function themeBtn() {
+  return h('button', {
+    class: 'btn theme-btn', title: t('Тема'), 'aria-label': t('Тема'),
+    onclick: () => { toggleTheme(); render(); }
+  }, theme === 'dark' ? '☀' : '☾');
+}
 
 async function refreshNoteCount() {
   const el = $('note-count');
@@ -107,8 +116,8 @@ async function renderLogin() {
     const st = await fetch('/api/auth/setup-status').then(r => r.json());
     if (st.requiresOwnerSetup) return renderSetup();
   } catch { /* покажем обычный вход */ }
-  const user = h('input', { type: 'text', autocomplete: 'username', 'aria-label': t('Имя пользователя'), placeholder: t('Имя пользователя') });
-  const pass = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': t('Пароль'), placeholder: t('Пароль') });
+  const user = rawInput({ type: 'text', autocomplete: 'username', 'aria-label': t('Имя пользователя'), placeholder: t('Имя пользователя') });
+  const pass = rawInput({ type: 'password', autocomplete: 'current-password', 'aria-label': t('Пароль'), placeholder: t('Пароль') });
   const submit = async () => {
     try {
       const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': lang }, body: JSON.stringify({ username: user.value.trim(), password: pass.value, deviceName: 'Web' }) });
@@ -123,7 +132,7 @@ async function renderLogin() {
   root.append(h('div', { class: 'login' }, h('div', { class: 'card' },
     h('div', { class: 'row' },
       h('div', { class: 'grow' }, navIcon('dashboard'), h('span', { class: 'brand' }, 'ShardDeck MC')),
-      langBtn),
+      themeBtn(), langBtn),
     h('div', { class: 'accent-line' }),
     user, pass,
     h('button', { class: 'btn primary', onclick: submit }, t('Войти')), recover, h('div', { id: 'msg' }))));
@@ -134,8 +143,8 @@ async function renderLogin() {
 function renderSetup() {
   root.replaceChildren();
   const user = textInput('', { 'aria-label': t('Имя пользователя'), placeholder: t('Имя пользователя') });
-  const p1 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: t('Пароль') });
-  const p2 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: t('Повторите пароль') });
+  const p1 = rawInput({ type: 'password', autocomplete: 'new-password', placeholder: t('Пароль') });
+  const p2 = rawInput({ type: 'password', autocomplete: 'new-password', placeholder: t('Повторите пароль') });
   const card1 = h('div', { class: 'card' },
     h('div', { class: 'row' },
       h('div', { class: 'grow' }, navIcon('settings'), h('h1', {}, t('Первая настройка')))),
@@ -161,8 +170,8 @@ function drawRecover() {
   modal(t('Восстановление пароля'), (body, close) => {
     const u = textInput('', { 'aria-label': t('Имя пользователя') });
     const code = textInput('', { 'aria-label': t('Резервный код') });
-    const p1 = h('input', { type: 'password', autocomplete: 'new-password' });
-    const p2 = h('input', { type: 'password', autocomplete: 'new-password' });
+    const p1 = rawInput({ type: 'password', autocomplete: 'new-password' });
+    const p2 = rawInput({ type: 'password', autocomplete: 'new-password' });
     const out = h('div', { class: 'muted' });
     body.append(field(t('Имя пользователя'), u), field(t('Резервный код'), code), field(t('Новый пароль'), p1), field(t('Повторите пароль'), p2), out,
       btn(t('Сменить пароль'), async () => {

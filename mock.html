@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ShardDeck MC — панель управления сервером (мок)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:,">
 </head>
@@ -43,7 +43,7 @@
     // Серверы
     const SERVERS = [
       {
-        serverId: 'srv-1', name: 'Серв世界', serverType: 0, core: 1, coreType: 1,
+        serverId: 'srv-1', name: 'Сервер 1', serverType: 0, core: 1, coreType: 1,
         minecraftVersion: '1.20.1', version: '1.20.1', port: 25565,
         status: 4, players: 3, maxPlayers: 20, tps: 19.8, mspt: 50.5,
         ramMinMb: 1024, ramMaxMb: 2048, autoStart: true, autoRestart: true,
@@ -122,7 +122,7 @@
       if (path === '/api/servers' && method === 'GET') {
         return json({ items: SERVERS });
       }
-      if (path.startsWith('/api/servers/') && method === 'GET') {
+      if (/^\/api\/servers\/[^\/]+$/.test(path) && method === 'GET') {
         const id = path.split('/')[3];
         const s = SERVERS.find(x => x.serverId === id);
         if (s) return json(s);
@@ -449,7 +449,7 @@
   <script src="views-settings.js"></script>
   <script src="app.js"></script>
 
-  <!-- Скрыть скелетон через 4 секунды -->
+  <!-- Скрыть скелетон через 8 секунд (fade 0.4s) -->
   <script>
   setTimeout(() => {
     const loader = document.getElementById('skeleton-loader');

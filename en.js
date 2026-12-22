@@ -14,6 +14,7 @@ const EN = {
  "Настройки": "Settings",
  "Разделы": "Sections",
  "Язык": "Language",
+ "Тема": "Theme",
  "Меню": "Menu",
  "Выйти": "Sign out",
  "Загрузка…": "Loading…",

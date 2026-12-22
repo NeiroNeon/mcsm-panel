@@ -9,6 +9,21 @@ const CORES = ['Vanilla', 'Paper', 'Purpur', 'Fabric', 'Forge', 'NeoForge', 'Spi
 let lang = (navigator.language || 'ru').toLowerCase().startsWith('en') ? 'en' : 'ru';
 try { const saved = localStorage.getItem('lang'); if (saved === 'en' || saved === 'ru') lang = saved; } catch { /* хранилище недоступно */ }
 
+// Тема: сохранённый выбор, иначе системная (prefers-color-scheme), по умолчанию тёмная.
+let theme = 'dark';
+try {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+} catch { /* хранилище недоступно */ }
+function applyTheme() { document.documentElement.setAttribute('data-theme', theme); }
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', theme); } catch { /* ignore */ }
+  applyTheme();
+}
+applyTheme();
+
 /** Русский текст служит ключом, английский берётся из словаря EN (en.js). */
 function t(text, ...args) {
   let s = lang === 'en' && typeof EN !== 'undefined' && EN[text] ? EN[text] : text;
@@ -237,6 +252,18 @@ function numInput(value, attrs) {
   wrap.getAttribute = (k) => input.getAttribute(k);
   return wrap;
 }
+/** Любый input (password/time/…) в кастомной обёртке .custom-input. */
+function rawInput(attrs) {
+  const input = h('input', attrs);
+  const wrap = h('div', { class: 'custom-input' }, input);
+  Object.defineProperty(wrap, 'value', { get: () => input.value, set: v => { input.value = v; } });
+  wrap.addEventListener = (type, listener, opts) => input.addEventListener(type, listener, opts);
+  wrap.removeEventListener = (type, listener, opts) => input.removeEventListener(type, listener, opts);
+  wrap.focus = () => input.focus(); wrap.blur = () => input.blur();
+  wrap.classList = input.classList; wrap.setAttribute = (k, v) => input.setAttribute(k, v);
+  wrap.getAttribute = (k) => input.getAttribute(k);
+  return wrap;
+}
 function check(label, checked, attrs) {
   const i = h('input', { type: 'checkbox', checked, ...(attrs || {}) });
   return { el: h('label', { class: 'custom-toggle' }, i, h('div', { class: 'track' }, h('div', { class: 'thumb' })), h('span', {}, label)), input: i };
@@ -286,7 +313,7 @@ function confirmModal(question, okLabel) {
 /** Кастомный prompt через модалку. Возвращает Promise<string|null>. */
 function promptModal(placeholder, defaultValue) {
   return new Promise(resolve => {
-    const input = h('input', { type: 'text', value: defaultValue ?? '', placeholder, autocomplete: 'off' });
+    const input = rawInput({ type: 'text', value: defaultValue ?? '', placeholder, autocomplete: 'off' });
     modal(t('Ввод'), (body, close) => {
       body.append(field(placeholder, input));
       body.append(h('div', { class: 'modal-actions' },

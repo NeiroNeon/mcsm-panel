@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShardDeck MC — Дизайн-доска</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+  <style>
+    /* Стили только для дизайн-доски */
+    .board { max-width: 1100px; margin: 0 auto; padding: 24px 16px 80px; }
+    .board h1 { font-family: var(--font-display); font-size: 28px; margin-bottom: 8px; }
+    .board > .muted { margin-bottom: 32px; }
+    .section { margin-bottom: 40px; }
+    .section > h2 {
+      font-family: var(--font-display); font-size: 16px; font-weight: 700;
+      color: var(--accent); margin-bottom: 12px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .section > h3 {
+      font-size: 13px; font-weight: 700; color: var(--text-muted);
+      margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .demo-label {
+      font: 11px var(--font-mono); color: var(--text-dim);
+      background: var(--card); padding: 2px 6px; border-radius: 4px;
+      border: 1px solid var(--card-border); display: inline-block; margin-bottom: 4px;
+    }
+    .demo-cell { margin-bottom: 12px; }
+    .color-swatch {
+      width: 48px; height: 48px; border-radius: 8px; border: 1px solid var(--card-border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font: 10px var(--font-mono); color: var(--text-muted);
+    }
+    .token-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .token-item {
+      display: flex; align-items: center; gap: 6px; padding: 4px 8px;
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 6px;
+      font: 11px var(--font-mono);
+    }
+    .theme-toggle-board {
+      position: fixed; top: 12px; right: 12px; z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <div class="theme-toggle-board">
+    <button class="btn theme-btn" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; this.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'">☀</button>
+  </div>
+
+  <div class="board">
+    <h1>ShardDeck MC — Дизайн-доска</h1>
+    <p class="muted">Все UI-компоненты концепт-дизайна. Метод плотной укладки: элементы одного раздела вместе, минимизация пустот. Каждая ячейка подписана.</p>
+
+    <!-- ═══════════ ЦВЕТОВАЯ ПАЛИТРА ═══════════ -->
+    <div class="section">
+      <h2>1. Цветовая палитра</h2>
+      <h3>Фоны</h3>
+      <div class="token-row">
+        <div class="token-item"><span class="color-swatch" style="background:var(--bg)"></span> --bg</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--card)"></span> --card</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--card-2)"></span> --card-2</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--nav-bg)"></span> --nav-bg</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--sheet-hover)"></span> --sheet-hover</div>
+      </div>
+      <h3>Текст</h3>
+      <div class="token-row">
+        <div class="token-item"><span class="color-swatch" style="background:var(--text)"></span> --text</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--text-muted)"></span> --text-muted</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--text-dim)"></span> --text-dim</div>
+      </div>
+      <h3>Акценты и статусы</h3>
+      <div class="token-row">
+        <div class="token-item"><span class="color-swatch" style="background:var(--accent)"></span> --accent</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--accent-light)"></span> --accent-light</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--emerald)"></span> --emerald</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--danger)"></span> --danger</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--blue)"></span> --blue</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--warn)"></span> --warn</div>
+      </div>
+      <h3>Границы</h3>
+      <div class="token-row">
+        <div class="token-item"><span class="color-swatch" style="background:var(--card-border)"></span> --card-border</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--row-line)"></span> --row-line</div>
+        <div class="token-item"><span class="color-swatch" style="background:var(--track)"></span> --track</div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ТИПОГРАФИКА ═══════════ -->
+    <div class="section">
+      <h2>2. Типографика</h2>
+      <div class="demo-cell">
+        <span class="demo-label">--font-display (Unbounded) — заголовки, бренд</span>
+        <div style="font-family:var(--font-display); font-weight:900; font-size:24px;">ShardDeck MC</div>
+        <div style="font-family:var(--font-display); font-weight:700; font-size:16px;">Заголовок раздела</div>
+      </div>
+      <div class="demo-cell">
+        <span class="demo-label">--font (Inter) — основной текст</span>
+        <div style="font-size:14px;">Обычный текст 14px — описание сервера, параметры, подсказки.</div>
+        <div class="muted">Вторичный текст 13px — muted</div>
+        <div style="font-size:12px; color:var(--text-dim);">Третичный текст 12px — dim</div>
+      </div>
+      <div class="demo-cell">
+        <span class="demo-label">--font-mono (JetBrains Mono) — код, команды, числа</span>
+        <div style="font-family:var(--font-mono); font-size:13px;">/stop · 25565 · 1.20.1 · tabular-nums</div>
+      </div>
+    </div>
+
+    <!-- ═══════════ КНОПКИ ═══════════ -->
+    <div class="section">
+      <h2>3. Кнопки</h2>
+      <div class="demo-row">
+        <div class="demo-cell">
+          <span class="demo-label">.btn</span>
+          <button class="btn">Обычная</button>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.btn.primary</span>
+          <button class="btn primary">Primary</button>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.btn.danger</span>
+          <button class="btn danger">Danger</button>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.btn:disabled</span>
+          <button class="btn" disabled>Disabled</button>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.theme-btn</span>
+          <button class="btn theme-btn">☀</button>
+        </div>
+      </div>
+      <div class="demo-row">
+        <div class="demo-cell">
+          <span class="demo-label">.btn.primary (sheen при наведении)</span>
+          <button class="btn primary" style="position:relative; overflow:hidden;">Создать сервер</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ИНПУТЫ ═══════════ -->
+    <div class="section">
+      <h2>4. Инпуты</h2>
+      <div class="demo-grid">
+        <div class="demo-cell">
+          <span class="demo-label">.custom-input (text)</span>
+          <div class="custom-input"><input type="text" value="Текст инпута" placeholder="Placeholder"></div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.custom-input (password)</span>
+          <div class="custom-input"><input type="password" value="secret"></div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.custom-select</span>
+          <div class="custom-select">
+            <select><option>Java 17</option><option>Java 21</option><option>Bedrock</option></select>
+          </div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.custom-toggle</span>
+          <label class="custom-toggle"><input type="checkbox" checked><div class="track"><div class="thumb"></div></div><span>AutoRestart</span></label>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.custom-range</span>
+          <div class="custom-range"><input type="range" min="0" max="100" value="60"><span class="range-value">60</span></div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.field + label</span>
+          <label class="field"><span class="field-label">Название сервера</span><div class="custom-input"><input type="text" value="Мой сервер"></div></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ КАРТОЧКИ ═══════════ -->
+    <div class="section">
+      <h2>5. Карточки</h2>
+      <div class="demo-grid">
+        <div class="demo-cell">
+          <span class="demo-label">.card</span>
+          <div class="card"><h3>Обычная карточка</h3><p class="muted">Текст внутри карточки с бликом сверху.</p></div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.card.interactive</span>
+          <div class="card interactive"><h3>Интерактивная</h3><p class="muted">Hover-эффект с обводкой.</p></div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.card.server-card</span>
+          <div class="card server-card">
+            <div class="row between"><b>Сервер 1</b><span class="badge running">Работает</span></div>
+            <div class="muted">Paper 1.20.1 · порт 25565</div>
+            <div class="metrics"><div><b>3/20</b><span class="muted">Игроки</span></div><div><b>19.8</b><span class="muted">TPS</span></div></div>
+          </div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.card.unread</span>
+          <div class="card unread"><b>Уведомление</b><p class="muted">Новое действие на сервере.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ БЕЙДЖИ И СТАТУСЫ ═══════════ -->
+    <div class="section">
+      <h2>6. Бейджи и статусы</h2>
+      <div class="demo-row">
+        <span class="badge running">Работает</span>
+        <span class="badge busy">Занят</span>
+        <span class="badge crashed">Упал</span>
+        <span class="badge warn">Внимание</span>
+        <span class="badge">Обычный</span>
+      </div>
+      <div class="demo-row" style="margin-top:12px;">
+        <span class="tag accent">accent tag</span>
+        <span class="tag emerald">emerald tag</span>
+        <span class="tag danger">danger tag</span>
+        <span class="tag">обычный тег</span>
+      </div>
+    </div>
+
+    <!-- ═══════════ СООБЩЕНИЯ ═══════════ -->
+    <div class="section">
+      <h2>7. Сообщения</h2>
+      <div class="stack">
+        <div class="msg err"><span>Ошибка: сервер не отвечает.</span><button>✕</button></div>
+        <div class="msg ok"><span>Успех: сервер запущен.</span><button>✕</button></div>
+        <div class="msg warn"><span>Внимание: высокая нагрузка.</span><button>✕</button></div>
+        <div class="msg info"><span>Инфо: доступно обновление.</span><button>✕</button></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ТАБЫ ═══════════ -->
+    <div class="section">
+      <h2>8. Табы</h2>
+      <div class="tabs">
+        <button class="tab active">Онлайн</button>
+        <button class="tab">Все игроки</button>
+        <button class="tab">История</button>
+      </div>
+    </div>
+
+    <!-- ═══════════ НАВИГАЦИЯ ═══════════ -->
+    <div class="section">
+      <h2>9. Навигация</h2>
+      <div class="demo-row">
+        <div class="demo-cell" style="width:210px;">
+          <span class="demo-label">nav.side + .nav-item</span>
+          <nav class="side" style="position:static; width:100%;">
+            <a class="nav-item active" href="#">📊 Дашборд</a>
+            <a class="nav-item" href="#">🖥 Серверы</a>
+            <a class="nav-item" href="#">📋 Консоль</a>
+            <a class="nav-item" href="#">📈 Мониторинг <span class="count on">3</span></a>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ТАБЛИЦЫ ═══════════ -->
+    <div class="section">
+      <h2>10. Таблицы</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Игрок</th><th>UUID</th><th>Действия</th></tr></thead>
+          <tbody>
+            <tr><td>Игрок1</td><td class="muted">uuid-1</td><td><button class="btn">Кик</button></td></tr>
+            <tr><td>Игрок2</td><td class="muted">uuid-2</td><td><button class="btn">Кик</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════ ПРОГРЕСС И МЕТРЫ ═══════════ -->
+    <div class="section">
+      <h2>11. Прогресс и метры</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.progress</span>
+        <div class="progress"><div class="progress-bar w70"></div></div>
+      </div>
+      <div class="demo-cell">
+        <span class="demo-label">.meter (warn)</span>
+        <div class="meter"><div class="meter-bar warn w85"></div></div>
+      </div>
+      <div class="demo-cell">
+        <span class="demo-label">.meter (bad)</span>
+        <div class="meter"><div class="meter-bar bad w95"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ СКЕЛЕТОНЫ ═══════════ -->
+    <div class="section">
+      <h2>12. Скелетоны</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.skeleton.lg</span>
+        <div class="skeleton lg"></div>
+      </div>
+      <div class="demo-cell">
+        <span class="demo-label">.skeleton.sm</span>
+        <div class="skeleton sm"></div>
+      </div>
+      <div class="demo-cell">
+        <span class="demo-label">.skeleton.card</span>
+        <div class="skeleton card"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ МОДАЛКИ ═══════════ -->
+    <div class="section">
+      <h2>13. Модальные окна</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.modal (статичный пример)</span>
+        <div class="modal" style="position:static; transform:none; max-width:400px;">
+          <h2>Заголовок модалки</h2>
+          <div class="modal-body">
+            <p class="muted">Тело модального окна с описанием действия.</p>
+            <div class="row" style="justify-content:flex-end;">
+              <button class="btn">Отмена</button>
+              <button class="btn primary">Подтвердить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ DROP ZONE ═══════════ -->
+    <div class="section">
+      <h2>14. Drop Zone</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.drop-zone</span>
+        <div class="drop-zone">
+          <div class="dz-icon">⬆</div>
+          <div class="dz-title">Перетащите файл сюда</div>
+          <div class="dz-hint">Нажмите на зону или перетащите файл</div>
+          <div class="dz-footer">Поддерживаемые форматы: .jar, .phar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ АККОРДЕОН ═══════════ -->
+    <div class="section">
+      <h2>15. Аккордеон</h2>
+      <div class="accordion">
+        <div class="accordion-item">
+          <div class="accordion-head open"><span class="chevron">▶</span> Открытый пункт</div>
+          <div class="accordion-body open"><p class="muted">Содержимое аккордеона.</p></div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-head"><span class="chevron">▶</span> Закрытый пункт</div>
+          <div class="accordion-body"><p class="muted">Скрытое содержимое.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SPINNER И АНИМАЦИИ ═══════════ -->
+    <div class="section">
+      <h2>16. Спиннеры и анимации</h2>
+      <div class="demo-row">
+        <div class="demo-cell">
+          <span class="demo-label">.spinner</span>
+          <div class="spinner"></div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.spin-text</span>
+          <div class="spin-text"><div class="spinner"></div> Загрузка…</div>
+        </div>
+        <div class="demo-cell">
+          <span class="demo-label">.pulse</span>
+          <div class="pulse" style="width:12px;height:12px;border-radius:50%;background:var(--accent);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ПУСТЫЕ СОСТОЯНИЯ ═══════════ -->
+    <div class="section">
+      <h2>17. Пустые состояния</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.empty-state</span>
+        <div class="empty-state">
+          <div class="emb">📭</div>
+          <h3>Пока пусто</h3>
+          <p>Здесь появятся данные, когда сервер запустится.</p>
+          <button class="btn primary">Действие</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ГРАФИКИ ═══════════ -->
+    <div class="section">
+      <h2>18. Графики и легенда</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.legend + .dot</span>
+        <div class="legend">
+          <span><span class="dot c1"></span>CPU</span>
+          <span><span class="dot c2"></span>RAM</span>
+          <span><span class="dot c3"></span>TPS</span>
+        </div>
+      </div>
+      <div class="demo-cell">
+        <span class="demo-label">.chart (svg placeholder)</span>
+        <svg class="chart" viewBox="0 0 300 80" style="max-width:300px; border:1px solid var(--card-border); border-radius:8px;">
+          <line x1="0" y1="40" x2="300" y2="40" class="chart-grid"/>
+          <polyline points="0,60 50,45 100,50 150,30 200,35 250,20 300,25" class="chart-line c1"/>
+          <polyline points="0,70 50,65 100,60 150,55 200,50 250,45 300,40" class="chart-line c2"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ═══════════ ШАПКА ═══════════ -->
+    <div class="section">
+      <h2>19. Шапка (top)</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.top + .brand + .accent-line</span>
+        <header class="top" style="position:static;">
+          <div class="row">
+            <div class="grow" style="display:flex;align-items:center;gap:8px;">
+              <span class="icon">◆</span>
+              <span class="brand">ShardDeck MC</span>
+            </div>
+            <span class="muted who">admin</span>
+          </div>
+          <div class="accent-line"></div>
+        </header>
+      </div>
+    </div>
+
+    <!-- ═══════════ ЛОГИН ═══════════ -->
+    <div class="section">
+      <h2>20. Экран входа</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.login .card</span>
+        <div class="login" style="margin:0 auto;">
+          <div class="card">
+            <div class="brand" style="text-align:center; font-size:22px; margin-bottom:12px;">ShardDeck MC</div>
+            <label class="field"><span class="field-label">Логин</span><div class="custom-input"><input type="text" value="123"></div></label>
+            <label class="field"><span class="field-label">Пароль</span><div class="custom-input"><input type="password" value="123"></div></label>
+            <button class="btn primary" style="width:100%;">Войти</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ОПЕРАЦИОННЫЙ ТРЕКЕР ═══════════ -->
+    <div class="section">
+      <h2>21. Операционный трекер</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.op-tracker</span>
+        <div class="op-tracker">
+          <div class="op-step done"><span class="op-dot"></span> Проверка</div>
+          <div class="op-step active"><span class="op-dot"></span> Установка</div>
+          <div class="op-step pending"><span class="op-dot"></span> Запуск</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SETTINGS ROW ═══════════ -->
+    <div class="section">
+      <h2>22. Строки настроек</h2>
+      <div class="demo-cell">
+        <span class="demo-label">.settings-row</span>
+        <div class="settings-row">
+          <div class="icon-box">⚙</div>
+          <div class="grow"><b>Язык интерфейса</b><div class="muted">Русский / English</div></div>
+          <div class="custom-select" style="width:140px;"><select><option>Русский</option><option>English</option></select></div>
+        </div>
+        <div class="settings-row">
+          <div class="icon-box">🔔</div>
+          <div class="grow"><b>Уведомления</b><div class="muted">Push при старте/остановке</div></div>
+          <label class="custom-toggle"><input type="checkbox" checked><div class="track"><div class="thumb"></div></div></label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

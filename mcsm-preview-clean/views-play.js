@@ -14,8 +14,8 @@ const LEVEL_CLASS = { 3: 'lvl-warn', 4: 'lvl-err', 5: 'lvl-err' };
 async function drawConsole(view) {
   if (!state.servers.length) { view.append(empty(t('Нет серверов.'))); return; }
   const out = h('div', { class: 'console', id: 'console', role: 'log', tabindex: '0' });
-  const input = h('input', { type: 'text', placeholder: t('Команда'), 'aria-label': t('Команда'), autocomplete: 'off' });
-  const search = h('input', { type: 'text', placeholder: t('Поиск в консоли'), 'aria-label': t('Поиск в консоли') });
+  const input = rawInput({ type: 'text', placeholder: t('Команда'), 'aria-label': t('Команда'), autocomplete: 'off' });
+  const search = rawInput({ type: 'text', placeholder: t('Поиск в консоли'), 'aria-label': t('Поиск в консоли') });
   const minLevel = select([['0', t('Все')], ['3', t('Предупреждения и ошибки')], ['4', t('Только ошибки')]], '0', { 'aria-label': t('Уровень') });
   const history = []; let hi = 0, lines = [];
   const server = () => currentServer();
@@ -144,7 +144,7 @@ async function drawSchedule(body) {
   const sch = await api(srv('/backups/schedule'));
   const enabled = check(t('Делать копии автоматически'), sch.enabled);
   const mode = select([['0', t('Раз в день')], ['1', t('Через интервал')]], sch.mode);
-  const time = h('input', { type: 'time', value: sch.timeOfDay || '04:00' });
+  const time = rawInput({ type: 'time', value: sch.timeOfDay || '04:00' });
   const hours = numInput(sch.intervalHours, { min: 1, max: 168 });
   const keep = numInput(sch.keep, { min: 1, max: 1000 });
   const pause = check(t('Приостанавливать запись мира на время копии'), sch.pauseWrites);
